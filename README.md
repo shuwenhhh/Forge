@@ -1,44 +1,17 @@
 # Forge
 
-Forge 是一个面向企业的私有 AI 工作站展示网站。访客可以比较 Lite、Pro 和 Max 三款拟议机型，体验本地 AI 工作空间的交互演示，并根据自己的团队规模估算部署成本。
+Forge builds compact AI workstations for businesses that need to keep sensitive information on their own network. We pair hardware that customers own with software for running language models, searching internal documents, and building AI assistants.
 
-## 本地运行
+We design our systems for teams such as law firms reviewing client contracts, finance teams comparing internal reports, and engineers searching proprietary technical manuals. Each can work with its own documents and trace answers back to the source.
 
-项目使用 Next.js 16、React 19 和 TypeScript。以下命令适用于装有 Node.js 24 和 npm 的环境。
+## Our workstations
 
-```bash
-git clone https://github.com/shuwenhhh/Forge.git
-cd Forge
-npm ci
-npm run dev
-```
+Our planned lineup covers three kinds of workloads.
 
-打开 [本地首页](http://localhost:3000)。开发和演示均无需 API 密钥或 GPU。
+- **Forge Lite** is a desktop appliance for individual professionals and small teams. It is designed for private chat, document analysis, and personal research libraries.
+- **Forge Pro** is a dedicated GPU workstation for teams that share an AI assistant and a company knowledge base.
+- **Forge Max** is a high-memory workstation for organizations running larger models, searching extensive document collections, or coordinating multiple AI workflows.
 
-## 主要功能
+## Software and services
 
-| 页面 | 可以体验什么 |
-| --- | --- |
-| 工作站对比 `/compare/` | 比较算力、内存、存储和适用团队规模，进入机型详情选择配置。 |
-| 询价与预约 `/contact/` | 从配置器进入时自动带入机型与用途，填写需求后可下载文本简报。当前表单仅在浏览器中生成草稿；预约需另行确认。 |
-| 平台演示 `/platform/` | 使用示例文档体验私有聊天、知识库和 AI 助手，切换模拟模型状态、设备指标与角色权限。 |
-| 成本估算 `/pricing/` | 调整人数、云端支出、采购和运维费用，比较指定年限的总成本及预计回本时间。 |
-| 架构与行业方案 | 在 `/architecture/` 查看请求从浏览器到本地工作站的处理路径；从导航栏进入法律、金融、医疗行政和企业运营场景。 |
-
-首次体验可以从 `/compare/` 选择 **Configure Max**，调整内存和存储后点击 **Request a quote**，检查所选配置是否已出现在询价表中。页面中的硬件规格和团队规模用于选型规划，实际配置与报价需按工作负载确认。
-
-## 构建与部署
-
-```bash
-npm run build
-npm start
-```
-
-构建会把 HTML、脚本、样式和图片导出到 `out/`。第二条命令通过 `npx serve out` 预览构建结果，访问终端显示的地址即可。部署到静态托管服务时，将发布目录设为 `out/`。
-
-## 内容维护
-
-- [产品与行业数据](lib/site.ts) 包含三款工作站的配置选项、行业案例、架构分层及可选联系邮箱。
-- [页面目录](app/) 包含首页、详情页和各页面的标题与说明。[全站样式](app/globals.css) 控制排版和响应式布局。
-- [交互组件](components/) 实现工作站配置器、成本计算器、平台演示与询价表单。
-- [产品素材](public/assets/) 存放品牌标记、首页主视觉和三款工作站的概念图。
+Customers purchase the workstation and license the software annually. We help each team choose a configuration based on the models it wants to run, the documents it needs to search, and how many people will use the system at once. A deployment can include installation, onboarding, integration with internal tools, custom AI assistants, and ongoing technical support.
