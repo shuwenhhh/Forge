@@ -21,7 +21,7 @@ export default function Compare() {
                 {products.map((p) => (
                   <th key={p.id}>
                     <img src={"/assets/" + p.id + ".webp"} alt="" />
-                    Forma {p.name}
+                    Forge {p.name}
                   </th>
                 ))}
               </tr>

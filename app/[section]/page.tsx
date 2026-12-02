@@ -35,7 +35,7 @@ const pages = {
     sections: [
       [
         "Hardware and inference",
-        "Forma brings GPU infrastructure, model serving and inference optimization into a compact system for businesses.",
+        "Forge brings GPU infrastructure, model serving and inference optimization into a compact system for businesses.",
       ],
       [
         "Software and knowledge",
@@ -73,7 +73,7 @@ const pages = {
   privacy: {
     label: "Website information",
     title: "Preview privacy notice.",
-    desc: "This notice describes how the Forma concept website handles information in its interactive previews.",
+    desc: "This notice describes how the Forge concept website handles information in its interactive previews.",
     sections: [
       [
         "Forms and requests",

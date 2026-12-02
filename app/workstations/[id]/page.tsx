@@ -10,7 +10,7 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   return {
-    title: "Forma " + products.find((p) => p.id === id)?.name + " Workstation",
+    title: "Forge " + products.find((p) => p.id === id)?.name + " Workstation",
   };
 }
 export default async function Product({
@@ -29,7 +29,7 @@ export default async function Product({
               {p.label} / {p.code}
             </Eyebrow>
             <h1>
-              Forma {p.name}
+              Forge {p.name}
               <span className="blueDot">.</span>
             </h1>
             <p className="lead">{p.desc}</p>
@@ -44,7 +44,7 @@ export default async function Product({
           </div>
           <img
             src={"/assets/" + p.id + ".webp"}
-            alt={"Forma " + p.name + " concept"}
+            alt={"Forge " + p.name + " concept"}
           />
         </div>
       </section>

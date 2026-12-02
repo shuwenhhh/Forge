@@ -7,8 +7,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Forma Systems — Private AI Workstations",
-    template: "%s | Forma Systems",
+    default: "Forge — Private AI Workstations",
+    template: "%s | Forge",
   },
   description:
     "Explore compact, on-premises AI workstations, private knowledge bases and local inference for your team.",

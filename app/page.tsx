@@ -51,7 +51,7 @@ export default function Home() {
               className="heroMachine"
               src="/assets/hero.webp"
               fetchPriority="high"
-              alt="Three-quarter view of the proposed graphite Forma Pro AI workstation"
+              alt="Three-quarter view of the proposed graphite Forge Pro AI workstation"
             />
             <i className="reg regtl" />
             <i className="reg regtr" />
@@ -60,14 +60,14 @@ export default function Home() {
             <div className="stageCaption">
               <div className="captionBars" />
               <div>
-                <strong>FORMA PRO</strong>
+                <strong>FORGE PRO</strong>
                 <span>GPU WORKSTATION</span>
               </div>
             </div>
             <a
               className="stageLink"
               href="/workstations/pro/"
-              aria-label="View Forma Pro specifications"
+              aria-label="View Forge Pro specifications"
             >
               <span>View system</span>
               <span className="plus">+</span>
@@ -116,12 +116,12 @@ export default function Home() {
                   <img
                     src={"/assets/" + p.id + ".webp"}
                     loading="lazy"
-                    alt={"Forma " + p.name + " concept workstation"}
+                    alt={"Forge " + p.name + " concept workstation"}
                   />
                 </div>
                 <div className="cardBody">
                   <div className="cardTitle">
-                    <h3>Forma {p.name}</h3>
+                    <h3>Forge {p.name}</h3>
                     <span>{p.label}</span>
                   </div>
                   <p>{p.subtitle}</p>

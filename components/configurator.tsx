@@ -74,7 +74,7 @@ export function Configurator({ id }: { id: string }) {
       <div className="summaryLine">
         <span>Proposed build</span>
         <strong>
-          Forma {p.name} · {ram} · {ssd}
+          Forge {p.name} · {ram} · {ssd}
           {id === "max" && " · " + gpuLayout}
         </strong>
       </div>
@@ -84,7 +84,7 @@ export function Configurator({ id }: { id: string }) {
             "/contact/?" +
             new URLSearchParams({
               type: "quote",
-              model: "Forma " + p.name,
+              model: "Forge " + p.name,
               hardware: [
                 p.gpu,
                 ram,

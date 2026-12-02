@@ -27,7 +27,7 @@ export function Contact() {
     const url = URL.createObjectURL(new Blob([draft], { type: "text/plain" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "forma-" + kind + "-request.txt";
+    a.download = "forge-" + kind + "-request.txt";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -67,7 +67,7 @@ export function Contact() {
           const data = new FormData(e.currentTarget);
           setDraft(
             [
-              brand.name + " Systems — " + titles[kind],
+              brand.name + " — " + titles[kind],
               ...Array.from(data, ([k, v]) => k + ": " + v),
             ].join("\n"),
           );
@@ -138,7 +138,7 @@ export function Contact() {
               value={system}
               onChange={(e) => setSystem(e.target.value)}
             >
-              {["Undecided", "Forma Lite", "Forma Pro", "Forma Max"].map(
+              {["Undecided", "Forge Lite", "Forge Pro", "Forge Max"].map(
                 (v) => (
                   <option key={v}>{v}</option>
                 ),

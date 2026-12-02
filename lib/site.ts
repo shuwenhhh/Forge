@@ -1,6 +1,5 @@
 export const brand = {
-  name: "Forma",
-  descriptor: "Systems",
+  name: "Forge",
   email: "",
   logo: "/assets/mark.svg",
 };

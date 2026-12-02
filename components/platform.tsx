@@ -124,7 +124,7 @@ export function PlatformDemo() {
     <div className="dashboard">
       <div className="dashBar">
         <span>
-          <span className="windowDots">● ● ●</span>Forma Workspace
+          <span className="windowDots">● ● ●</span>Forge Workspace
         </span>
         <small>
           <LockKeyhole size={13} />

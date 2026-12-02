@@ -10,7 +10,6 @@ export function Logo() {
       <img src={brand.logo} width="31" height="31" alt="" />
       <span>
         {brand.name}
-        <i>{brand.descriptor}</i>
       </span>
     </a>
   );
@@ -30,7 +29,7 @@ const groups = [
       ["Security", "/security/"],
       ["Pricing & cost calculator", "/pricing/"],
       ["Documentation", "/documentation/"],
-      ["About Forma", "/about/"],
+      ["About Forge", "/about/"],
       ["Contact", "/contact/"],
     ],
   },
@@ -133,7 +132,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="wrap footerBase">
-        <span>© Forma Systems</span>
+        <span>© Forge</span>
         <div>
           <a href="/privacy/">Privacy policy</a>
           <a href="/terms/">Terms of service</a>
