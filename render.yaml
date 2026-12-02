@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: forge-private-ai
+    runtime: static
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./out
+    envVars:
+      - key: NODE_VERSION
+        value: "24.14.0"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
