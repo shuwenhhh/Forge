@@ -1692,36 +1692,109 @@ thead img {
   font-size: clamp(2.8rem, 5.2vw, 5.1rem);
   margin-top: 12px;
 }
+/* Catalogue dimensions follow the proportions of the supplied build card. */
+.boxCompare {
+  padding-block: clamp(32px, 4vw, 64px);
+  background: #fff;
+}
+.boxCompare h1 {
+  font-size: clamp(2.25rem, 4.1vw, 4rem);
+}
+.compareIntro {
+  margin: 10px 0 26px;
+  color: #596969;
+}
 .modelPair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 2.2vw, 34px);
-  margin: 32px 0 42px;
+  gap: clamp(16px, 2vw, 30px);
+  margin-bottom: 32px;
 }
 .modelTile {
-  border: 1px solid #cdd1d8;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  background: #f7fafa;
+  border-radius: clamp(20px, 2vw, 30px);
+  padding: clamp(9px, 0.75vw, 14px);
+  color: #262829;
+}
+.catalogPhoto {
+  display: block;
   background: #fff;
-  border-radius: 6px;
+  border-radius: clamp(15px, 1.5vw, 22px);
   overflow: hidden;
 }
-.modelTile > a {
+.catalogPhoto img {
   display: block;
-  background: #e2e3e6;
-}
-.modelTile img {
   width: 100%;
-  height: clamp(150px, 23vw, 310px);
+  aspect-ratio: 2.5;
+  height: auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
-.modelTile > div {
-  padding: clamp(14px, 2vw, 30px);
+.catalogBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4.2cqi 3cqi 3.5cqi;
+}
+.catalogVendor {
+  color: #52797b;
+  font-weight: 600;
+  font-size: clamp(0.75rem, 2.25cqi, 0.95rem);
+  letter-spacing: 0.11em;
 }
 .modelTile h2 {
-  font-size: clamp(1.35rem, 3vw, 2.9rem);
+  font-size: clamp(1.3rem, 3.5cqi, 1.7rem);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  margin-block: 1.7cqi;
+  line-height: 1.25;
 }
-.modelTile p {
-  margin: 9px 0 18px;
+.catalogGpu,
+.catalogSpecs {
+  font-size: clamp(1rem, 2.9cqi, 1.25rem);
+  letter-spacing: -0.025em;
+  line-height: 1.55;
+}
+.catalogGpu {
+  color: #707676;
+}
+.catalogUse {
+  color: #417a7e;
+  font-size: clamp(0.95rem, 2.55cqi, 1.12rem);
+  line-height: 1.55;
+  margin: 1.8cqi 0 2.6cqi;
+}
+.catalogSpecs {
+  list-style: disc outside;
+  padding-left: 1.2em;
+  margin: 0 0 4cqi;
+}
+.catalogSpecs li + li {
+  margin-top: 0.14em;
+}
+.catalogAction {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  border-radius: 99px;
+  background: #bed4d5;
+  color: #152d2f;
+  padding: 8px 22px;
+  font-weight: 550;
+}
+.catalogAction:hover {
+  background: #acc9ca;
+}
+.compareDetails {
+  border-block: 1px solid #d4dddd;
+}
+.compareDetails summary {
+  padding: 16px 0;
+  font-weight: 540;
 }
 .boxMatrix {
   table-layout: fixed;
@@ -1842,20 +1915,16 @@ thead img {
   .showcaseCopy h2 {
     margin-top: 12px;
   }
-  .boxCompare .modelPair {
-    gap: 9px;
+  .modelPair {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
-  .modelTile > div {
-    padding: 14px 10px;
+  .boxCompare > .wrap {
+    padding-inline: 14px;
   }
-  .modelTile .btn {
-    min-height: 38px;
-    padding-inline: 9px;
-    font-size: 0.8rem;
-  }
-  .modelTile p {
-    font-size: 0.85rem;
-    min-height: 3em;
+  .boxCompare h1,
+  .compareIntro {
+    margin-inline: 8px;
   }
   .boxMatrix td,
   .boxMatrix th {
