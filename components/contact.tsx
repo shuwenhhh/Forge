@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Download, Check } from "lucide-react";
-import { brand } from "@/lib/site";
+import { brand, products } from "@/lib/site";
 import { Button } from "./ui/button";
 type Kind = "demo" | "quote" | "engineering";
 const titles = {
@@ -21,7 +21,12 @@ export function Contact() {
     if (type && Object.hasOwn(titles, type)) setKind(type as Kind);
     setHardware(q.get("hardware") || "");
     setUse(q.get("use") || "");
-    setSystem(q.get("model") || "Undecided");
+    const requested = q.get("model");
+    const product = products.find(
+      (p) =>
+        requested === "Forge Box " + p.name || requested === "Forge " + p.name,
+    );
+    setSystem(product ? "Forge Box " + product.name : "Undecided");
   }, []);
   function download() {
     const url = URL.createObjectURL(new Blob([draft], { type: "text/plain" }));
@@ -138,7 +143,7 @@ export function Contact() {
               value={system}
               onChange={(e) => setSystem(e.target.value)}
             >
-              {["Undecided", "Forge Lite", "Forge Pro", "Forge Max"].map(
+              {["Undecided", ...products.map((p) => "Forge Box " + p.name)].map(
                 (v) => (
                   <option key={v}>{v}</option>
                 ),

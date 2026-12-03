@@ -1612,3 +1612,258 @@ thead img {
     bottom: 11px;
   }
 }
+
+.boxShowcase {
+  padding-block: clamp(42px, 5vw, 78px);
+  background: #fafafa;
+}
+.showcaseLayout,
+.productLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(26px, 6vw, 104px);
+  align-items: center;
+}
+.boxGallery {
+  margin: 0;
+  min-width: 0;
+}
+.galleryPhoto {
+  display: block;
+  background: #e1e2e4;
+  overflow: hidden;
+  border: 1px solid #d3d5da;
+  border-radius: 4px;
+}
+.galleryPhoto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  height: auto;
+  object-fit: cover;
+}
+.boxGallery figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.galleryCaption {
+  font: 400 0.76rem/1.4 var(--mono);
+  color: #515967;
+}
+.viewButtons {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.viewButtons button {
+  border: 1px solid transparent;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  border-radius: 3px;
+  color: #49505d;
+}
+.viewButtons button[aria-pressed="true"] {
+  border-color: #bec3cd;
+  color: #111521;
+  background: #edeff3;
+}
+.viewButtons button:hover {
+  background: #e5e8ef;
+}
+.showcaseCopy h2 {
+  font-size: clamp(2.8rem, 5.2vw, 5.2rem);
+  margin: 17px 0;
+}
+.showcaseCopy p {
+  max-width: 48ch;
+  margin: 0 0 14px;
+  font-size: clamp(1rem, 1.25vw, 1.16rem);
+  line-height: 1.6;
+}
+.showcaseCopy .btn {
+  margin-top: 9px;
+}
+.boxCompare h1,
+.boxProduct h1 {
+  font-size: clamp(2.8rem, 5.2vw, 5.1rem);
+  margin-top: 12px;
+}
+.modelPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2.2vw, 34px);
+  margin: 32px 0 42px;
+}
+.modelTile {
+  border: 1px solid #cdd1d8;
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.modelTile > a {
+  display: block;
+  background: #e2e3e6;
+}
+.modelTile img {
+  width: 100%;
+  height: clamp(150px, 23vw, 310px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.modelTile > div {
+  padding: clamp(14px, 2vw, 30px);
+}
+.modelTile h2 {
+  font-size: clamp(1.35rem, 3vw, 2.9rem);
+}
+.modelTile p {
+  margin: 9px 0 18px;
+}
+.boxMatrix {
+  table-layout: fixed;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+.boxMatrix caption,
+.specTitle,
+.boxConfig h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+  font-weight: 550;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.boxMatrix th,
+.boxMatrix td {
+  border: 0;
+  border-bottom: 1px solid #cbd0d8;
+  padding: 14px 12px 14px 0;
+  vertical-align: top;
+}
+.boxMatrix thead th {
+  border-bottom: 2px solid #9da5b3;
+}
+.boxMatrix th:first-child {
+  width: 27%;
+}
+.boxProduct {
+  padding-top: 36px;
+}
+.productLayout {
+  align-items: start;
+  margin-top: 22px;
+  grid-template-areas: "visual controls" "spec controls";
+  grid-template-rows: auto 1fr;
+  row-gap: 28px;
+}
+.productLayout > .boxGallery {
+  grid-area: visual;
+}
+.productProfile {
+  grid-area: spec;
+}
+.productLayout > #configure {
+  grid-area: controls;
+}
+.productSpecs > div,
+.boxConfig .summaryLine {
+  border-color: #ccd0d8;
+}
+.boxConfig {
+  border-top: 1px solid #cbd0d8;
+  padding-top: 22px;
+}
+.gpuLine {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0 20px;
+}
+.gpuLine span {
+  color: #555d6b;
+  font-size: 0.85rem;
+}
+.configChoice {
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+}
+.configChoice legend {
+  font-size: 0.88rem;
+  font-weight: 550;
+  margin-bottom: 7px;
+}
+.configChoice > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.configChoice label {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 9px;
+  cursor: pointer;
+  border: 1px solid #c4c9d1;
+  border-radius: 4px;
+  background: #fff;
+  padding: 10px 15px;
+}
+.configChoice label:has(:checked) {
+  background: #eef1ff;
+  border-color: #647dd3;
+}
+.configChoice input {
+  accent-color: #375acc;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+}
+.boxConfig .summaryLine {
+  margin-bottom: 18px;
+}
+.boxConfig .fine {
+  margin-top: 9px;
+}
+@media (max-width: 700px) {
+  .showcaseLayout,
+  .productLayout {
+    grid-template-columns: 1fr;
+  }
+  .productLayout {
+    grid-template-areas: "visual" "controls" "spec";
+  }
+  .boxGallery figcaption {
+    align-items: flex-start;
+  }
+  .showcaseCopy h2 {
+    margin-top: 12px;
+  }
+  .boxCompare .modelPair {
+    gap: 9px;
+  }
+  .modelTile > div {
+    padding: 14px 10px;
+  }
+  .modelTile .btn {
+    min-height: 38px;
+    padding-inline: 9px;
+    font-size: 0.8rem;
+  }
+  .modelTile p {
+    font-size: 0.85rem;
+    min-height: 3em;
+  }
+  .boxMatrix td,
+  .boxMatrix th {
+    font-size: 0.8rem;
+    padding: 10px 5px;
+    overflow-wrap: anywhere;
+  }
+  .boxMatrix th:first-child {
+    width: 28%;
+  }
+}

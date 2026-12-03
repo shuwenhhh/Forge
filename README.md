@@ -6,11 +6,10 @@ We design our systems for teams such as law firms reviewing client contracts, fi
 
 ## Our workstations
 
-Our planned lineup covers three kinds of workloads.
+The Forge Box family has two proposed single-GPU configurations.
 
-- **Forge Lite** is a desktop appliance for individual professionals and small teams. It is designed for private chat, document analysis, and personal research libraries.
-- **Forge Pro** is a dedicated GPU workstation for teams that share an AI assistant and a company knowledge base.
-- **Forge Max** is a high-memory workstation for organizations running larger models, searching extensive document collections, or coordinating multiple AI workflows.
+- **Forge Box Pro** pairs a GeForce RTX 5090 with 32 GB of GPU memory for shared chat and document retrieval.
+- **Forge Box Max** pairs an RTX PRO 6000 Blackwell with 96 GB of GPU memory for larger models and longer document workflows.
 
 ## Software and services
 

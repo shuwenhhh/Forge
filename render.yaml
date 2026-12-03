@@ -5,6 +5,10 @@ services:
     branch: main
     buildCommand: npm ci --include=dev && npm run build
     staticPublishPath: ./out
+    routes:
+      - type: redirect
+        source: /workstations/lite/
+        destination: /compare/
     envVars:
       - key: NODE_VERSION
         value: "24.14.0"

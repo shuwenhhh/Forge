@@ -1,82 +1,69 @@
+import { notFound } from "next/navigation";
 import { products } from "@/lib/site";
 import { Eyebrow, FinalCTA } from "@/components/common";
 import { Configurator } from "@/components/configurator";
-import { Button } from "@/components/ui/button";
+import { BoxGallery } from "@/components/box-gallery";
 export const generateStaticParams = () => products.map((p) => ({ id: p.id }));
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+type Props = { params: Promise<{ id: string }> };
+async function getProduct({ params }: Props) {
   const { id } = await params;
-  return {
-    title: "Forge " + products.find((p) => p.id === id)?.name + " Workstation",
-  };
+  return products.find((p) => p.id === id) ?? notFound();
 }
-export default async function Product({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params,
-    p = products.find((v) => v.id === id)!;
+export async function generateMetadata(props: Props) {
+  const p = await getProduct(props);
+  return { title: "Forge Box " + p.name + " Workstation", description: p.desc };
+}
+export default async function Product(props: Props) {
+  const p = await getProduct(props);
   return (
     <>
-      <section className="lightSection section">
-        <div className="wrap detailHero">
-          <div>
-            <Eyebrow>
-              {p.label} / {p.code}
-            </Eyebrow>
-            <h1>
-              Forge {p.name}
-              <span className="blueDot">.</span>
-            </h1>
-            <p className="lead">{p.desc}</p>
-            <div className="btns">
-              <Button asChild variant="blue">
-                <a href="#configure">Configure system</a>
-              </Button>
-              <a className="textLink" href="/compare/">
-                Compare models
-              </a>
+      <section className="lightSection section boxProduct">
+        <div className="wrap">
+          <a className="textLink" href="/compare/">
+            Compare Pro and Max
+          </a>
+          <div className="productLayout">
+            {p.id === "pro" ? (
+              <BoxGallery />
+            ) : (
+              <figure className="boxGallery">
+                <div className="galleryPhoto">
+                  <img
+                    src="/assets/max.webp"
+                    width={1200}
+                    height={900}
+                    alt="Forge Box Max concept enclosure"
+                  />
+                </div>
+                <figcaption className="galleryCaption">
+                  Forge Box Max · Concept exterior
+                </figcaption>
+              </figure>
+            )}
+            <div className="productProfile">
+              <h2 className="specTitle">Technical profile</h2>
+              <dl className="specs productSpecs">
+                {[
+                  ["GPU", p.gpu],
+                  ["Dedicated GPU memory", p.vram],
+                  ["System memory", p.ram.join(" or ")],
+                  ["Local storage", p.drive.join(" or ")],
+                  ["Typical workload", p.use],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div id="configure">
+              <Eyebrow>{p.label}</Eyebrow>
+              <h1>Forge Box {p.name}.</h1>
+              <p className="lead">{p.desc}</p>
+              <Configurator id={p.id} />
             </div>
           </div>
-          <img
-            src={"/assets/" + p.id + ".webp"}
-            alt={"Forge " + p.name + " concept"}
-          />
-        </div>
-      </section>
-      <section className="darkSection section">
-        <div className="wrap split">
-          <div>
-            <Eyebrow>Technical profile</Eyebrow>
-            <h2>Proposed specifications.</h2>
-            <p className="lead">
-              Team sizes are planning estimates. Throughput depends on the
-              model, context length and concurrency.
-            </p>
-          </div>
-          <dl className="specs">
-            {[
-              ["Compute", p.gpu],
-              ["Memory", p.ram.join(" / ")],
-              ["Local storage", p.drive.join(" / ")],
-              ["Planning team size", p.team],
-              ["Typical use", p.use],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-      <section id="configure" className="lightSection section">
-        <div className="wrap">
-          <Configurator id={id} />
         </div>
       </section>
       <FinalCTA />

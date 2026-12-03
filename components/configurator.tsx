@@ -2,67 +2,87 @@
 import { useState } from "react";
 import { products } from "@/lib/site";
 import { Button } from "./ui/button";
+
+function ConfigurationChoice({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly string[];
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  return (
+    <fieldset className="configChoice">
+      <legend>{label}</legend>
+      <div>
+        {options.map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name={label}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 export function Configurator({ id }: { id: string }) {
   const p = products.find((p) => p.id === id)!;
-  const [ram, setRam] = useState<string>(p.ram[0]),
-    [ssd, setSsd] = useState<string>(p.drive[0]),
-    [work, setWork] = useState("Private team chat");
-  const [gpuLayout, setGpuLayout] = useState("Single GPU");
+  const [ram, setRam] = useState<string>(p.ram[0]);
+  const [storage, setStorage] = useState<string>(p.drive[0]);
+  const [work, setWork] = useState("Document analysis");
+  const [quantity, setQuantity] = useState("1");
+  const [service, setService] = useState("Standard setup");
+  const hardware = [
+    p.gpu + " · " + p.vram + " GPU memory",
+    ram,
+    storage,
+    quantity + " × Forge Box " + p.name,
+    service,
+  ].join(", ");
   return (
-    <div className="config">
-      <h2>Configure your system.</h2>
-      <p>
-        Start a proposed build for your workload. Final component choices follow
-        an engineering review.
-      </p>
+    <form className="boxConfig" action="/contact/" method="get">
+      <input type="hidden" name="type" value="quote" />
+      <input type="hidden" name="model" value={"Forge Box " + p.name} />
+      <input type="hidden" name="hardware" value={hardware} />
+      <h2>Configure your Box</h2>
+      <div className="gpuLine">
+        <span>Included GPU</span>
+        <strong>
+          {p.gpu} · {p.vram}
+        </strong>
+      </div>
+      <ConfigurationChoice
+        label="System memory"
+        options={p.ram}
+        value={ram}
+        onChange={setRam}
+      />
+      <ConfigurationChoice
+        label="Local storage"
+        options={p.drive}
+        value={storage}
+        onChange={setStorage}
+      />
       <div className="fields">
-        {id === "max" && (
-          <label>
-            GPU layout
-            <select
-              aria-label="GPU layout"
-              value={gpuLayout}
-              onChange={(e) => setGpuLayout(e.target.value)}
-            >
-              <option>Single GPU</option>
-              <option>Dual GPU feasibility review</option>
-            </select>
-          </label>
-        )}
-        <label>
-          Memory
-          <select
-            aria-label="Memory"
-            value={ram}
-            onChange={(e) => setRam(e.target.value)}
-          >
-            {p.ram.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Storage
-          <select
-            aria-label="Storage"
-            value={ssd}
-            onChange={(e) => setSsd(e.target.value)}
-          >
-            {p.drive.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
         <label>
           Primary workload
           <select
-            aria-label="Primary workload"
+            name="use"
             value={work}
             onChange={(e) => setWork(e.target.value)}
           >
             {[
-              "Private team chat",
               "Document analysis",
+              "Private team chat",
               "Enterprise knowledge base",
               "Custom AI agents",
             ].map((v) => (
@@ -70,34 +90,37 @@ export function Configurator({ id }: { id: string }) {
             ))}
           </select>
         </label>
+        <label>
+          Machines
+          <input
+            type="number"
+            required
+            min="1"
+            step="1"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+          />
+        </label>
       </div>
-      <div className="summaryLine">
+      <label>
+        Deployment support
+        <select value={service} onChange={(e) => setService(e.target.value)}>
+          <option>Standard setup</option>
+          <option>Document onboarding &amp; team training</option>
+        </select>
+      </label>
+      <div className="summaryLine" aria-live="polite">
         <span>Proposed build</span>
         <strong>
-          Forge {p.name} · {ram} · {ssd}
-          {id === "max" && " · " + gpuLayout}
+          {quantity} × Forge Box {p.name} · {ram} · {storage}
         </strong>
       </div>
-      <Button asChild variant="blue">
-        <a
-          href={
-            "/contact/?" +
-            new URLSearchParams({
-              type: "quote",
-              model: "Forge " + p.name,
-              hardware: [
-                p.gpu,
-                ram,
-                ssd,
-                ...(id === "max" ? [gpuLayout] : []),
-              ].join(", "),
-              use: work,
-            })
-          }
-        >
-          Request a quote
-        </a>
+      <Button variant="blue" type="submit">
+        Request a quote
       </Button>
-    </div>
+      <p className="fine">
+        Final components and services are confirmed with your quote.
+      </p>
+    </form>
   );
 }

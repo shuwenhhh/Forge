@@ -3,7 +3,6 @@ import {
   ShieldCheck,
   Cable,
   Building2,
-  SlidersHorizontal,
   Box,
   BookOpen,
   Layers3,
@@ -12,9 +11,10 @@ import {
   Hospital,
   BriefcaseBusiness,
 } from "lucide-react";
-import { products, solutions } from "@/lib/site";
+import { solutions } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Eyebrow, FinalCTA } from "@/components/common";
+import { BoxGallery } from "@/components/box-gallery";
 import { PlatformDemo } from "@/components/platform";
 export default function Home() {
   return (
@@ -38,7 +38,7 @@ export default function Home() {
             </p>
             <div className="btns">
               <Button asChild variant="blue">
-                <a href="#workstations">Explore workstations</a>
+                <a href="#workstations">Meet Forge Box</a>
               </Button>
               <Button asChild variant="secondary">
                 <a href="/contact/?type=demo">Book a demo</a>
@@ -51,7 +51,7 @@ export default function Home() {
               className="heroMachine"
               src="/assets/hero.webp"
               fetchPriority="high"
-              alt="Three-quarter view of the proposed graphite Forge Pro AI workstation"
+              alt="Three-quarter view of the proposed graphite Forge Box Pro AI workstation"
             />
             <i className="reg regtl" />
             <i className="reg regtr" />
@@ -60,18 +60,38 @@ export default function Home() {
             <div className="stageCaption">
               <div className="captionBars" />
               <div>
-                <strong>FORGE PRO</strong>
+                <strong>FORGE BOX PRO</strong>
                 <span>GPU WORKSTATION</span>
               </div>
             </div>
             <a
               className="stageLink"
               href="/workstations/pro/"
-              aria-label="View Forge Pro specifications"
+              aria-label="View Forge Box Pro specifications"
             >
               <span>View system</span>
               <span className="plus">+</span>
             </a>
+          </div>
+        </div>
+      </section>
+      <section id="workstations" className="lightSection boxShowcase">
+        <div className="wrap showcaseLayout">
+          <BoxGallery />
+          <div className="showcaseCopy">
+            <Eyebrow>Private AI workstations</Eyebrow>
+            <h2>Meet Forge Box.</h2>
+            <p>
+              Run models on your own network and give colleagues a shared place
+              to ask questions about company documents.
+            </p>
+            <p>
+              Choose Pro for everyday document work or Max for larger models and
+              longer conversations.
+            </p>
+            <Button asChild variant="blue">
+              <a href="/compare/">Compare Pro and Max</a>
+            </Button>
           </div>
         </div>
       </section>
@@ -93,49 +113,6 @@ export default function Home() {
           })}
         </div>
       </div>
-      <section id="workstations" className="lightSection lineup">
-        <div className="wrap">
-          <Eyebrow>Workstation lineup</Eyebrow>
-          <div className="sectionHead">
-            <h2>Powerful AI. Compact by design.</h2>
-            <a className="compareLink" href="/compare/">
-              <SlidersHorizontal size={16} />
-              Compare models
-            </a>
-          </div>
-          <div className="productGrid">
-            {products.map((p) => (
-              <a
-                className={"productCard " + p.id}
-                href={"/workstations/" + p.id + "/"}
-                key={p.id}
-              >
-                <div className="cardImage">
-                  <div className="cardId">{p.code}</div>
-                  {p.id === "pro" && <span className="flagship">Flagship</span>}
-                  <img
-                    src={"/assets/" + p.id + ".webp"}
-                    loading="lazy"
-                    alt={"Forge " + p.name + " concept workstation"}
-                  />
-                </div>
-                <div className="cardBody">
-                  <div className="cardTitle">
-                    <h3>Forge {p.name}</h3>
-                    <span>{p.label}</span>
-                  </div>
-                  <p>{p.subtitle}</p>
-                  <span className="textLink">Explore system</span>
-                </div>
-              </a>
-            ))}
-          </div>
-          <p className="fine">
-            Product concepts and proposed configurations. Final specifications
-            are confirmed during consultation.
-          </p>
-        </div>
-      </section>
       <section className="darkSection platformHome">
         <div className="wrap">
           <Eyebrow>Software platform</Eyebrow>
