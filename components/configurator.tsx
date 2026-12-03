@@ -24,7 +24,7 @@ function ConfigurationChoice({
               type="radio"
               name={label}
               value={option}
-              checked={value === option}
+              defaultChecked={value === option}
               onChange={() => onChange(option)}
             />
             {option}
@@ -38,21 +38,11 @@ export function Configurator({ id }: { id: string }) {
   const p = products.find((p) => p.id === id)!;
   const [ram, setRam] = useState<string>(p.ram[0]);
   const [storage, setStorage] = useState<string>(p.drive[0]);
-  const [work, setWork] = useState("Document analysis");
   const [quantity, setQuantity] = useState("1");
-  const [service, setService] = useState("Standard setup");
-  const hardware = [
-    p.gpu + " · " + p.vram + " GPU memory",
-    ram,
-    storage,
-    quantity + " × Forge Box " + p.name,
-    service,
-  ].join(", ");
   return (
     <form className="boxConfig" action="/contact/" method="get">
       <input type="hidden" name="type" value="quote" />
       <input type="hidden" name="model" value={"Forge Box " + p.name} />
-      <input type="hidden" name="hardware" value={hardware} />
       <h2>Configure your Box</h2>
       <div className="gpuLine">
         <span>Included GPU</span>
@@ -75,11 +65,7 @@ export function Configurator({ id }: { id: string }) {
       <div className="fields">
         <label>
           Primary workload
-          <select
-            name="use"
-            value={work}
-            onChange={(e) => setWork(e.target.value)}
-          >
+          <select name="use" defaultValue="Document analysis">
             {[
               "Document analysis",
               "Private team chat",
@@ -93,18 +79,19 @@ export function Configurator({ id }: { id: string }) {
         <label>
           Machines
           <input
+            name="quantity"
             type="number"
             required
             min="1"
             step="1"
-            value={quantity}
+            defaultValue="1"
             onChange={(e) => setQuantity(e.target.value)}
           />
         </label>
       </div>
       <label>
         Deployment support
-        <select value={service} onChange={(e) => setService(e.target.value)}>
+        <select name="service" defaultValue="Standard setup">
           <option>Standard setup</option>
           <option>Document onboarding &amp; team training</option>
         </select>

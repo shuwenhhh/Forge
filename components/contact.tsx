@@ -19,13 +19,27 @@ export function Contact() {
     const q = new URLSearchParams(location.search);
     const type = q.get("type");
     if (type && Object.hasOwn(titles, type)) setKind(type as Kind);
-    setHardware(q.get("hardware") || "");
     setUse(q.get("use") || "");
     const requested = q.get("model");
     const product = products.find(
       (p) =>
         requested === "Forge Box " + p.name || requested === "Forge " + p.name,
     );
+    if (product && q.has("quantity")) {
+      setHardware(
+        [
+          product.gpu + " · " + product.vram + " GPU memory",
+          q.get("System memory"),
+          q.get("Local storage"),
+          q.get("quantity") + " × Forge Box " + product.name,
+          q.get("service"),
+        ]
+          .filter(Boolean)
+          .join(", "),
+      );
+    } else {
+      setHardware(q.get("hardware") || "");
+    }
     setSystem(product ? "Forge Box " + product.name : "Undecided");
   }, []);
   function download() {
