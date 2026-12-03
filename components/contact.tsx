@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Download, Check } from "lucide-react";
+import { maxRackRequirement, maxTowerOptions } from "@/lib/hardware";
 import { brand, products } from "@/lib/site";
 import { Button } from "./ui/button";
 type Kind = "demo" | "quote" | "engineering";
@@ -25,10 +26,23 @@ export function Contact() {
       (p) =>
         requested === "Forge Box " + p.name || requested === "Forge " + p.name,
     );
-    if (product && q.has("quantity")) {
+    if (product?.id === "max" && q.get("build") === "oem-4u") {
+      setHardware(
+        maxRackRequirement +
+          " Please confirm the OEM platform, GPU count and power supplies.",
+      );
+    } else if (product && q.has("quantity")) {
+      const towerGpu = maxTowerOptions.find(
+        (option) => option === q.get("towerGpu"),
+      );
       setHardware(
         [
-          product.gpu + " · " + product.vram + " GPU memory",
+          product.id === "max"
+            ? product.gpu +
+              " · office tower, active cooling · " +
+              (towerGpu ?? maxTowerOptions[0]) +
+              " per tower"
+            : product.gpu + " · " + product.vram + " GPU memory",
           q.get("System memory"),
           q.get("Local storage"),
           q.get("quantity") + " × Forge Box " + product.name,

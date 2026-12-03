@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { maxTowerOptions } from "@/lib/hardware";
 import { products } from "@/lib/site";
 import { Button } from "./ui/button";
 
@@ -38,6 +39,7 @@ export function Configurator({ id }: { id: string }) {
   const p = products.find((p) => p.id === id)!;
   const [ram, setRam] = useState<string>(p.ram[0]);
   const [storage, setStorage] = useState<string>(p.drive[0]);
+  const [towerGpu, setTowerGpu] = useState<string>(maxTowerOptions[0]);
   const [quantity, setQuantity] = useState("1");
   return (
     <form className="boxConfig" action="/contact/" method="get">
@@ -45,11 +47,39 @@ export function Configurator({ id }: { id: string }) {
       <input type="hidden" name="model" value={"Forge Box " + p.name} />
       <h2>Configure your Box</h2>
       <div className="gpuLine">
-        <span>Included GPU</span>
+        <span>
+          {p.id === "max"
+            ? "Office tower · active GPU cooling"
+            : "Included GPU"}
+        </span>
         <strong>
-          {p.gpu} · {p.vram}
+          {p.gpu} · {p.vram} per GPU
         </strong>
       </div>
+      {p.id === "max" && (
+        <>
+          <label>
+            GPU configuration per tower
+            <select
+              name="towerGpu"
+              defaultValue={maxTowerOptions[0]}
+              onChange={(e) => setTowerGpu(e.target.value)}
+            >
+              {maxTowerOptions.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+          <p className="fine">
+            Wattage is per GPU. Dual Max-Q builds are quoted after chassis,
+            power and thermal validation.{" "}
+            <a className="rackLink" href="#rack-server">
+              Request a passive GPU server
+            </a>
+            .
+          </p>
+        </>
+      )}
       <ConfigurationChoice
         label="System memory"
         options={p.ram}
@@ -100,6 +130,7 @@ export function Configurator({ id }: { id: string }) {
         <span>Proposed build</span>
         <strong>
           {quantity} × Forge Box {p.name} · {ram} · {storage}
+          {p.id === "max" && " · " + towerGpu + " per tower"}
         </strong>
       </div>
       <Button variant="blue" type="submit">

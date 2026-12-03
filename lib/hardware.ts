@@ -27,6 +27,15 @@ export const platforms = {
   },
 } as const;
 
+export const maxTowerOptions = [
+  "1 × Workstation Edition · 600 W · 96 GB",
+  "1 × Max-Q Workstation Edition · 300 W · 96 GB",
+  "2 × Max-Q Workstation Edition · 300 W per GPU · 192 GB total",
+] as const;
+
+export const maxRackRequirement =
+  "Passive RTX PRO 6000 Blackwell Server Edition in a GPU-qualified OEM 4U server with the factory GPU air duct and fan system.";
+
 export function hardwareSpecs(p: Workstation) {
   const platform = platforms[p.id];
   return {
@@ -36,8 +45,15 @@ export function hardwareSpecs(p: Workstation) {
       p.ram.map((size) => size.replace(" RAM", "")).join(" or ") +
       " · " +
       platform.memory,
-    "GPU / PCIe": "1 × " + p.gpu + " in the primary PCIe 5.0 ×16 slot",
-    "GPU memory": p.vram + " " + platform.gpuMemory,
+    "GPU / PCIe":
+      p.id === "max"
+        ? "PCIe 5.0 ×16 · 1 × Workstation Edition or 1–2 × Max-Q Workstation Edition"
+        : "1 × " + p.gpu + " in the primary PCIe 5.0 ×16 slot",
+    "GPU memory":
+      p.vram +
+      " " +
+      platform.gpuMemory +
+      (p.id === "max" ? " per GPU · 192 GB total with two cards" : ""),
     "NVMe storage":
       p.drive.map((size) => size.replace(" SSD", "")).join(" or ") +
       " total · M.2 NVMe, PCIe 4.0 ×4",

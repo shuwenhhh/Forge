@@ -1,4 +1,4 @@
-import { platforms, hardwareSpecs } from "@/lib/hardware";
+import { platforms, hardwareSpecs, maxRackRequirement } from "@/lib/hardware";
 import { notFound } from "next/navigation";
 import { products } from "@/lib/site";
 import { Eyebrow, FinalCTA } from "@/components/common";
@@ -37,7 +37,7 @@ export default async function Product(props: Props) {
                   />
                 </div>
                 <figcaption className="galleryCaption">
-                  Forge Box Max · Concept exterior
+                  Forge Box Max · Office tower concept
                 </figcaption>
               </figure>
             )}
@@ -46,8 +46,10 @@ export default async function Product(props: Props) {
                 Technical specifications
               </h2>
               <p className="specNote">
-                Proposed reference build. Final components are confirmed with
-                your quote.
+                {p.id === "max"
+                  ? "Office tower reference build."
+                  : "Proposed reference build."}{" "}
+                Final components are confirmed with your quote.
               </p>
               <dl className="specs productSpecs">
                 {Object.entries({
@@ -64,9 +66,7 @@ export default async function Product(props: Props) {
                 <a href={platforms[p.id].boardUrl}>
                   ASUS motherboard specifications
                 </a>
-                <a href={platforms[p.id].gpuUrl}>
-                  NVIDIA GPU specifications
-                </a>
+                <a href={platforms[p.id].gpuUrl}>NVIDIA GPU specifications</a>
               </p>
             </div>
             <div id="configure">
@@ -77,6 +77,26 @@ export default async function Product(props: Props) {
                 View technical specifications
               </a>
               <Configurator id={p.id} />
+              {p.id === "max" && (
+                <section id="rack-server" className="rackInquiry">
+                  <h2>4U rack server</h2>
+                  <p>
+                    {maxRackRequirement} The chassis fans drive air through the
+                    GPU heatsink. Forge specifies the complete OEM cooling
+                    assembly for this build.
+                  </p>
+                  <p>
+                    The quote identifies the server model, supported GPU count
+                    and power supplies.
+                  </p>
+                  <a
+                    className="textLink"
+                    href="/contact/?type=quote&model=Forge+Box+Max&build=oem-4u"
+                  >
+                    Request a 4U server quote
+                  </a>
+                </section>
+              )}
             </div>
           </div>
         </div>

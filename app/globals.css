@@ -1842,6 +1842,23 @@ thead img {
 .productLayout > #configure {
   grid-area: controls;
 }
+.rackInquiry {
+  border-top: 1px solid #cbd0d8;
+  padding-top: 24px;
+  margin-top: 32px;
+  scroll-margin-top: 96px;
+}
+.rackInquiry h2 {
+  font-size: 1.5rem;
+}
+.rackInquiry p {
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.rackLink {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .specNote {
   color: #515967;
   margin: 0 0 16px;

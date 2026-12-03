@@ -51,7 +51,8 @@ export default function Compare() {
                 <p className="catalogVendor">NVIDIA</p>
                 <h2 id={"build-" + p.id}>Forge Box {p.name}</h2>
                 <p className="catalogGpu">
-                  1× {p.gpu} · {p.vram}
+                  {p.id === "max" ? "1–2 × " : "1 × "}
+                  {p.gpu} · {p.vram} per GPU
                 </p>
                 <p className="catalogUse">
                   {p.vram} VRAM for{" "}
@@ -59,6 +60,19 @@ export default function Compare() {
                     ? "private team chat, document search and a shared knowledge base."
                     : "larger local models, long documents and multi-step workflows."}
                 </p>
+                {p.id === "max" && (
+                  <p className="specNote">
+                    Office tower with fan-cooled GPUs. For passive Server
+                    Edition cards,{" "}
+                    <a
+                      className="rackLink"
+                      href="/workstations/max/#rack-server"
+                    >
+                      see the OEM 4U server configuration
+                    </a>
+                    .
+                  </p>
+                )}
                 <ul className="catalogSpecs">
                   {Object.entries(specs).map(([label, value]) => (
                     <li key={label}>
