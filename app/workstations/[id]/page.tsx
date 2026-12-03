@@ -1,3 +1,4 @@
+import { platforms, hardwareSpecs } from "@/lib/hardware";
 import { notFound } from "next/navigation";
 import { products } from "@/lib/site";
 import { Eyebrow, FinalCTA } from "@/components/common";
@@ -41,26 +42,40 @@ export default async function Product(props: Props) {
               </figure>
             )}
             <div className="productProfile">
-              <h2 className="specTitle">Technical profile</h2>
+              <h2 id="specifications" className="specTitle">
+                Technical specifications
+              </h2>
+              <p className="specNote">
+                Proposed reference build. Final components are confirmed with
+                your quote.
+              </p>
               <dl className="specs productSpecs">
-                {[
-                  ["GPU", p.gpu],
-                  ["Dedicated GPU memory", p.vram],
-                  ["System memory", p.ram.join(" or ")],
-                  ["Local storage", p.drive.join(" or ")],
-                  ["Typical workload", p.use],
-                ].map(([k, v]) => (
+                {Object.entries({
+                  ...hardwareSpecs(p),
+                  "Typical workload": p.use,
+                }).map(([k, v]) => (
                   <div key={k}>
                     <dt>{k}</dt>
                     <dd>{v}</dd>
                   </div>
                 ))}
               </dl>
+              <p className="componentSources">
+                <a href={platforms[p.id].boardUrl}>
+                  ASUS motherboard specifications
+                </a>
+                <a href={platforms[p.id].gpuUrl}>
+                  NVIDIA GPU specifications
+                </a>
+              </p>
             </div>
             <div id="configure">
               <Eyebrow>{p.label}</Eyebrow>
               <h1>Forge Box {p.name}.</h1>
               <p className="lead">{p.desc}</p>
+              <a className="textLink" href="#specifications">
+                View technical specifications
+              </a>
               <Configurator id={p.id} />
             </div>
           </div>

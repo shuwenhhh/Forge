@@ -1,5 +1,7 @@
 import { products } from "@/lib/site";
 
+import { hardwareSpecs } from "@/lib/hardware";
+
 export const metadata = {
   title: "Compare Forge Box Pro and Max",
   description:
@@ -7,24 +9,23 @@ export const metadata = {
 };
 
 export default function Compare() {
-  const specs = [
-    ["GPU", products.map((p) => p.gpu)],
-    ["Dedicated GPU memory", products.map((p) => p.vram)],
-    ["System memory", products.map((p) => p.ram.join(" or "))],
-    ["Local storage", products.map((p) => p.drive.join(" or "))],
-    ["Typical workload", products.map((p) => p.use)],
-  ] as const;
-
+  const configurations = products.map((product) => ({
+    product,
+    specs: hardwareSpecs(product),
+  }));
+  const labels = Object.keys(configurations[0].specs) as (keyof ReturnType<
+    typeof hardwareSpecs
+  >)[];
   return (
     <section className="lightSection boxCompare">
       <div className="wrap">
         <h1>Compare Pro and Max.</h1>
         <p className="compareIntro">
-          Explore the proposed Forge Box configurations. Enclosure images are
-          concept renders.
+          Reference builds for quotation. Final component selections are
+          confirmed with your quote. Enclosure images are concept renders.
         </p>
         <div className="modelPair">
-          {products.map((p) => (
+          {configurations.map(({ product: p, specs }) => (
             <article
               className="modelTile"
               key={p.id}
@@ -59,12 +60,11 @@ export default function Compare() {
                     : "larger local models, long documents and multi-step workflows."}
                 </p>
                 <ul className="catalogSpecs">
-                  <li>Graphics: {p.gpu}</li>
-                  <li>GPU memory: {p.vram} dedicated</li>
-                  <li>System memory: {p.ram.join(" or ")}</li>
-                  <li>Local storage: {p.drive.join(" or ")}</li>
-                  <li>Software: Forge Workspace</li>
-                  <li>Deployment: On your local network</li>
+                  {Object.entries(specs).map(([label, value]) => (
+                    <li key={label}>
+                      <strong>{label}</strong> · {value}
+                    </li>
+                  ))}
                 </ul>
                 <a
                   className="catalogAction"
@@ -91,14 +91,20 @@ export default function Compare() {
               </tr>
             </thead>
             <tbody>
-              {specs.map(([label, values]) => (
+              {labels.map((label) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
-                  {values.map((v, i) => (
-                    <td key={products[i].id}>{v}</td>
+                  {configurations.map(({ product, specs }) => (
+                    <td key={product.id}>{specs[label]}</td>
                   ))}
                 </tr>
               ))}
+              <tr>
+                <th scope="row">Typical workload</th>
+                {products.map((p) => (
+                  <td key={p.id}>{p.use}</td>
+                ))}
+              </tr>
             </tbody>
           </table>
         </details>

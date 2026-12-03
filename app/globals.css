@@ -1842,6 +1842,42 @@ thead img {
 .productLayout > #configure {
   grid-area: controls;
 }
+.specNote {
+  color: #515967;
+  margin: 0 0 16px;
+}
+.componentSources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+  font-size: 0.88rem;
+}
+.componentSources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#specifications {
+  scroll-margin-top: 100px;
+}
+#configure > .textLink {
+  margin-bottom: 16px;
+}
+.catalogSpecs strong {
+  font-weight: 600;
+}
+.productSpecs > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 32%) 1fr;
+  align-items: baseline;
+}
+.productSpecs dt {
+  color: #535b65;
+}
+.productSpecs dd {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 .productSpecs > div,
 .boxConfig .summaryLine {
   border-color: #ccd0d8;
