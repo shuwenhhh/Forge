@@ -1,0 +1,155 @@
+.home {
+  background: white;
+  color: #101010;
+}
+.hero {
+  text-align: center;
+  padding: clamp(26px, 4.2vh, 55px) 20px clamp(36px, 6vh, 66px);
+}
+.hero h1 {
+  font-size: clamp(4.1rem, 7.6vw, 7.6rem);
+  font-weight: 600;
+  letter-spacing: -0.085em;
+  line-height: 1.05;
+}
+.hero > p {
+  color: #242424;
+  text-wrap: balance;
+  font-size: clamp(1.2rem, 2vw, 1.9rem);
+  letter-spacing: -0.045em;
+  margin: 15px auto 24px;
+  line-height: 1.24;
+}
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 25px;
+  background: #101010;
+  color: white;
+  border-radius: 50px;
+  font-weight: 550;
+}
+.primary:hover {
+  background: #303030;
+}
+.product {
+  margin: clamp(14px, 2.5vh, 24px) auto 0;
+  max-width: 1000px;
+}
+.product > a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+}
+.product img {
+  display: block;
+  width: min(620px, 85vw);
+  height: clamp(270px, 48svh, 520px);
+  object-fit: cover;
+}
+.product figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.product figcaption span {
+  color: #656565;
+  font-size: 0.75rem;
+}
+.switcher {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #ddd;
+  border-radius: 24px;
+}
+.switcher button {
+  padding: 7px 19px;
+  border-radius: 21px;
+  font-weight: 540;
+  font-size: 0.87rem;
+}
+.switcher button[aria-pressed="true"] {
+  background: #181818;
+  color: white;
+}
+.workspace {
+  background: #f5f5f4;
+  padding: clamp(45px, 6vw, 90px) 24px;
+  text-align: center;
+}
+.workspace > div {
+  max-width: 570px;
+  margin: auto;
+}
+.workspace h2 {
+  font-size: clamp(2rem, 4vw, 3.3rem);
+}
+.workspace p {
+  color: #505050;
+  max-width: 43ch;
+  margin: 16px auto 20px;
+}
+.workspace a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:global(body):has(.home) :global(.header) {
+  background: white;
+  color: #101010;
+  border: 0;
+}
+:global(body):has(.home) :global(.headerin) {
+  width: 100%;
+  padding-inline: clamp(16px, 2.4vw, 46px);
+}
+:global(body):has(.home) :global(.header .logo) {
+  background: #101010;
+  border-radius: 30px;
+  padding: 8px 14px;
+  color: white;
+}
+:global(body):has(.home) :global(.header .logo img) {
+  filter: brightness(0) invert(1);
+  width: 25px;
+  height: 24px;
+}
+:global(body):has(.home) :global(.header .headActions .btn) {
+  border: 1px solid #c9c9c9;
+  border-radius: 24px;
+  background: white;
+}
+@media (min-width: 701px) {
+  :global(body):has(.home) :global(.headerin) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  :global(body):has(.home) :global(.header .logo) {
+    justify-self: start;
+  }
+  :global(body):has(.home) :global(.header .headActions) {
+    justify-self: end;
+  }
+  :global(body):has(.home) :global(.header .nav) {
+    background: #151515;
+    border-radius: 28px;
+    padding: 9px 22px;
+    gap: clamp(14px, 2vw, 30px);
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    padding-top: 42px;
+  }
+  .hero > p {
+    max-width: 23ch;
+  }
+  .product img {
+    height: clamp(290px, 44svh, 420px);
+  }
+}

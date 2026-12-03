@@ -66,7 +66,15 @@ export function SiteHeader() {
           aria-label="Main navigation"
           className={mobile ? "nav open" : "nav"}
         >
-          <a href="/#workstations">Workstations</a>
+          <a
+            href="/#workstations"
+            onClick={() => {
+              setGroup("");
+              setMobile(false);
+            }}
+          >
+            Workstations
+          </a>
           <a href="/platform/">Platform</a>
           {groups.map((g) => (
             <div className="navgroup" key={g.name}>
