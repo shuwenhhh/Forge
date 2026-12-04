@@ -1,4 +1,5 @@
 import { platforms, hardwareSpecs, maxRackRequirement } from "@/lib/hardware";
+import { MaxInside } from "@/components/max-inside/viewer";
 import { notFound } from "next/navigation";
 import { products } from "@/lib/site";
 import { Eyebrow, FinalCTA } from "@/components/common";
@@ -38,6 +39,9 @@ export default async function Product(props: Props) {
                 </div>
                 <figcaption className="galleryCaption">
                   Forge Box Max · Office tower concept
+                  <a className="textLink" href="#inside">
+                    Explore the dual-GPU build in 3D
+                  </a>
                 </figcaption>
               </figure>
             )}
@@ -99,6 +103,7 @@ export default async function Product(props: Props) {
               )}
             </div>
           </div>
+          {p.id === "max" && <MaxInside />}
         </div>
       </section>
       <FinalCTA />

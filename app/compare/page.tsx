@@ -86,6 +86,15 @@ export default function Compare() {
                 >
                   Configure {p.name}
                 </a>
+                {p.id === "max" && (
+                  <a
+                    className="textLink"
+                    href="/workstations/max/#inside"
+                    style={{ marginTop: 12, color: "#335d61" }}
+                  >
+                    Explore the dual-GPU build in 3D
+                  </a>
+                )}
               </div>
             </article>
           ))}
