@@ -1,10 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { products } from "@/lib/site";
 import styles from "@/app/home.module.css";
 
 export function HomeModels() {
   const [model, setModel] = useState<(typeof products)[number]>(products[0]);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("model");
+    const initial = products.find((product) => product.id === id);
+    if (initial) setModel(initial);
+  }, []);
   return (
     <figure className={styles.product}>
       <a
@@ -38,7 +43,14 @@ export function HomeModels() {
               type="button"
               key={product.id}
               aria-pressed={model.id === product.id}
-              onClick={() => setModel(product)}
+              onClick={() => {
+                setModel(product);
+                const url = new URL(window.location.href);
+                if (url.searchParams.has("model")) {
+                  url.searchParams.set("model", product.id);
+                  window.history.replaceState(window.history.state, "", url);
+                }
+              }}
             >
               {product.name}
             </button>
