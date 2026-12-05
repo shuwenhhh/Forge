@@ -1,4 +1,5 @@
 import * as T from "three";
+import { productFov } from "./lens";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { assetRoot, pickingOrder, type PartId } from "./parts";
@@ -31,7 +32,7 @@ export async function inspectScene(canvas: HTMLCanvasElement, signal: AbortSigna
   const key=new T.DirectionalLight(0xfffaf3,2.25);key.position.set(-4,9,7);world.add(key);
   const highlight=new T.MeshStandardMaterial({color:0xffad31,emissive:0xdd780a,emissiveIntensity:.32,metalness:.18,roughness:.45,side:T.DoubleSide});
   // Keep the case framed when its corners turn towards the viewer.
-  const camera = new T.PerspectiveCamera(36, 1, .05, 110);
+  const camera = new T.PerspectiveCamera(productFov, 1, .05, 110);
   const target = new T.Vector3(0,2.57,0);
   const angle = new T.Spherical().setFromVector3(new T.Vector3(7,3.05,21.4));
   const initial = angle.clone(), ray = new T.Raycaster();

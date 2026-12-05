@@ -100,3 +100,5 @@
   color: #5b646d;
   font: 0.74rem/1.45 var(--mono);
 }
+
+.stage:has(img[src*="chassis-studio.webp"]) { background: white; }

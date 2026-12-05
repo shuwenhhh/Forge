@@ -13,7 +13,7 @@ export const parts = {
     value: "Open-side tower",
     detail:
       "The mesh front admits air to the graphics cards. The power supply and its cables occupy the lower compartment. The side panel is removed for this view.",
-    image: "08-chassis",
+    image: "chassis-studio",
   },
   board: {
     name: "Motherboard",

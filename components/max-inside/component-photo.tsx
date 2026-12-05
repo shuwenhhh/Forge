@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Maximize2, X } from "lucide-react";
-import { parts, type PartId } from "./parts";
+import { assetRoot, parts, type PartId } from "./parts";
 import s from "./component-photo.module.css";
 
 type View = readonly [file: string, label: string, alt: string];
@@ -15,7 +15,7 @@ const views: Record<PartId, readonly View[]> = {
   graphics2: [["graphics2","Lower card","Lower Max-Q card seen from its bracket end, with the cooler and connector visible."],["graphics-pair","Both cards","Two matching Max-Q cards arranged together."]],
   intake: [["intake","Front intake","Front intake assembly with two fans, their frames and blades."]],
   cooling: [["cooling","CPU cooler","CPU cooler assembly with its radiator, three fans, hoses and cooling block."]],
-  chassis: [["chassis","Chassis","Open chassis showing the motherboard tray, rear expansion slots and lower compartment."]],
+  chassis: [["chassis-studio","Studio view","Graphite Forge tower with its side panel removed, showing the punched ventilation grille, cable openings and expansion slots."],["chassis","Model view","Open chassis showing the motherboard tray, rear expansion slots and lower compartment."]],
   power: [["power","Power supply","Modular power supply enclosure and cable sockets."]],
 };
 
@@ -23,7 +23,7 @@ export function ComponentPhoto({ id }: {id:PartId}) {
   const gallery=views[id],primary=gallery[0];
   const [index,setIndex]=useState(0);
   const modal=useRef<HTMLDialogElement>(null);
-  const src=(view:View)=>"/assets/part-closeups/"+view[0]+".webp";
+  const src=(view:View)=>(view[0]===parts.chassis.image?assetRoot:"/assets/part-closeups/")+view[0]+".webp";
   return <div className={s.gallery}>
     <button type="button" className={s.preview} aria-label={"Enlarge "+parts[id].name+" illustration"}
       onClick={()=>{setIndex(0);modal.current?.showModal();}}>

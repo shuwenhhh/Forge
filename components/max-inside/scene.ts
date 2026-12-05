@@ -1,4 +1,5 @@
 import * as T from "three";
+import { productFov } from "./lens";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -89,11 +90,10 @@ export async function createScene(
   const key = new T.DirectionalLight(0xfffaf3, 2.25);
   key.position.set(-4, 9, 7);
   world.add(key);
-  const camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.02, 100);
+  const camera = new T.PerspectiveCamera(productFov, 1, 0.1, 500);
+  const frustumSlope = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2));
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.minZoom = 0.65;
-  controls.maxZoom = 4;
   let selected: PartId | null = null,
     amount = 0,
     target = 0;
@@ -104,10 +104,31 @@ export async function createScene(
     partSpan = 1;
   const savedDirection = defaultDirection.clone();
   const nextCenter = new T.Vector3();
+  const offset = new T.Vector3();
+  let fitDistance = 0;
+  function updateFraming(reset: boolean) {
+    const aspect = width / height;
+    const span = selected
+      ? partSpan / Math.min(1, aspect)
+      : Math.max(6.7 + 4.7 * amount, (7.8 + 9.1 * amount) / aspect);
+    const distance = span / frustumSlope;
+    // Keep the user's dolly relative to the new fit during resize and explosion.
+    offset.copy(camera.position).sub(controls.target);
+    const scale = reset || !fitDistance ? 1 : offset.length() / fitDistance;
+    // Keep the orbit outside the visible assembly even at maximum dolly.
+    controls.minDistance = selected ? partSpan * 0.51 : 4 + 4.3 * amount;
+    controls.maxDistance = distance / 0.65;
+    if (reset || distance !== fitDistance) {
+      camera.position.copy(controls.target).add(offset.setLength(T.MathUtils.clamp(distance * scale, controls.minDistance, controls.maxDistance)));
+      fitDistance = distance;
+    }
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+  }
   function orient(center: T.Vector3, direction: T.Vector3) {
     controls.target.copy(center);
-    camera.position.copy(direction).normalize().multiplyScalar(22).add(center);
-    camera.zoom = 1;
+    camera.position.copy(center).add(direction);
+    updateFraming(true);
     controls.update();
   }
   function draw(time: number) {
@@ -123,15 +144,7 @@ export async function createScene(
       camera.position.add(nextCenter.clone().sub(controls.target));
       controls.target.copy(nextCenter);
     }
-    const aspect = width / height;
-    const span = selected
-      ? partSpan / Math.min(1, aspect)
-      : Math.max(6.08 + 4.25 * amount, (7.39 + 8.55 * amount) / aspect);
-    camera.top = span / 2;
-    camera.bottom = -camera.top;
-    camera.right = camera.top * aspect;
-    camera.left = -camera.right;
-    camera.updateProjectionMatrix();
+    updateFraming(false);
     renderer.render(world, camera);
     if (!selected && amount !== target) invalidate();
   }
@@ -181,7 +194,7 @@ export async function createScene(
       if (id) {
         const part = groups.find((p) => p.id === id)!;
         const size = part.bounds.getSize(new T.Vector3());
-        partSpan = Math.max(size.x, size.y, size.z) * 1.14;
+        partSpan = size.length() * 1.16;
         const direction = id.startsWith("graphics")
           ? new T.Vector3(1.8, 3.5, 5)
           : id === "memory" || id === "intake"
