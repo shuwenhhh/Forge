@@ -30,12 +30,42 @@ export async function inspectScene(canvas: HTMLCanvasElement, signal: AbortSigna
   room.dispose();pmrem.dispose();world.environment=env.texture;world.environmentIntensity=.85;
   const key=new T.DirectionalLight(0xfffaf3,2.25);key.position.set(-4,9,7);world.add(key);
   const highlight=new T.MeshStandardMaterial({color:0xffad31,emissive:0xdd780a,emissiveIntensity:.32,metalness:.18,roughness:.45,side:T.DoubleSide});
-  const camera=new T.OrthographicCamera(-4,4,3,-3,.02,110);
-  const target=new T.Vector3(0,2.57,0), angle=new T.Spherical().setFromVector3(new T.Vector3(7,3.05,21.4));
-  const initial=angle.clone();const ray=new T.Raycaster();
-  function draw(){camera.position.setFromSpherical(angle).add(target);camera.lookAt(target);camera.updateMatrixWorld();renderer.render(world,camera);}
-  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);
-    camera.top=3.695*h/w;camera.bottom=-camera.top;camera.right=3.695;camera.left=-camera.right;camera.updateProjectionMatrix();draw();}
+  // Keep the case framed when its corners turn towards the viewer.
+  const camera = new T.PerspectiveCamera(36, 1, .05, 110);
+  const target = new T.Vector3(0,2.57,0);
+  const angle = new T.Spherical().setFromVector3(new T.Vector3(7,3.05,21.4));
+  const initial = angle.clone(), ray = new T.Raycaster();
+  const bounds = new T.Box3().setFromObject(model), corners: T.Vector3[] = [];
+  for (const x of [bounds.min.x,bounds.max.x])
+    for (const y of [bounds.min.y,bounds.max.y])
+      for (const z of [bounds.min.z,bounds.max.z])
+        corners.push(new T.Vector3(x,y,z).sub(target));
+  const back = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3();
+  const tanY = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+  function draw() {
+    back.setFromSphericalCoords(1,angle.phi,angle.theta);
+    right.crossVectors(camera.up,back).normalize();
+    up.crossVectors(back,right);
+    const tanX = tanY * camera.aspect;
+    let distance = Math.max(3.04 / tanY, 3.695 / tanX);
+    for (const corner of corners) {
+      const depth = corner.dot(back);
+      distance = Math.max(distance, depth + Math.abs(corner.dot(right)) / (.94 * tanX),
+        depth + Math.abs(corner.dot(up)) / (.94 * tanY));
+    }
+    camera.position.copy(target).addScaledVector(back,distance);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    renderer.render(world,camera);
+  }
+  function resize() {
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    draw();
+  }
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   return {
     orbit(dx:number,dy:number){angle.theta-=dx*.009;angle.phi=T.MathUtils.clamp(angle.phi-dy*.009,.1,Math.PI-.1);draw();},
