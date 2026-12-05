@@ -1,66 +1,86 @@
 import { platforms } from "@/lib/hardware";
 
+const gpu = {
+  value: "RTX PRO 6000 Blackwell Max-Q",
+  detail:
+    "This actively cooled GPU runs model inference with 96 GB of GDDR7 ECC memory and a 300 W board power rating. The illustrated dual-card build has 192 GB across the two GPUs.",
+  image: "01-max-q",
+};
+
 export const parts = {
-  graphics: {
-    name: "Graphics",
-    value: "2 × RTX PRO 6000",
+  chassis: {
+    name: "Chassis",
+    value: "Open-side tower",
     detail:
-      "Blackwell Max-Q Workstation Edition. Each actively cooled GPU has 96 GB of GDDR7 ECC memory and a 300 W board power rating. The pair has 192 GB across two GPUs.",
-  },
-  processor: {
-    name: "Processor",
-    value: "24 cores",
-    detail:
-      platforms.max.cpu + ". The finned cooler sits above the CPU socket.",
-  },
-  memory: {
-    name: "System memory",
-    value: "128 or 256 GB",
-    detail: platforms.max.memory + ".",
-  },
-  storage: {
-    name: "Local storage",
-    value: "4 or 8 TB",
-    detail:
-      "M.2 NVMe SSD storage on PCIe 4.0 ×4. Capacity is the total for the configured system.",
+      "The mesh front admits air to the graphics cards. The power supply and its cables occupy the lower compartment. The side panel is removed for this view.",
+    image: "08-chassis",
   },
   board: {
     name: "Motherboard",
-    value: "AMD TRX50",
+    value: "ASUS Pro WS TRX50-SAGE WIFI",
     detail:
-      platforms.max.board + ". Onboard networking includes 10 GbE and 2.5 GbE.",
+      "The AMD TRX50 platform connects the sTR5 processor, four memory modules, graphics cards and NVMe storage. Onboard networking includes 10 GbE and 2.5 GbE.",
+    image: "02-motherboard",
+  },
+  processor: {
+    name: "Processor",
+    value: "AMD Ryzen Threadripper 7960X",
+    detail:
+      "24 cores and 48 threads handle data preparation and CPU workloads alongside GPU inference. The processor sits under the CPU cooling block.",
+    image: "03-threadripper",
+  },
+  memory: {
+    name: "System memory",
+    value: "128 GB or 256 GB",
+    detail:
+      platforms.max.memory +
+      ". System memory holds applications and data being prepared for the GPUs.",
+    image: "04-rdimm",
+  },
+  storage: {
+    name: "NVMe SSD",
+    value: "4 TB or 8 TB total",
+    detail:
+      "PCIe 4.0 ×4 M.2 storage holds the operating system, local model weights and datasets. The capacity shown is the total for the configured build.",
+    image: "05-nvme",
   },
   cooling: {
-    name: "Cooling",
-    value: "Active air",
+    name: "CPU liquid cooler",
+    value: "Roof-mounted radiator",
     detail:
-      "The two Max-Q cards have onboard fans. Chassis fans provide airflow through the tower. Airflow and clearances are verified for the quoted build.",
+      "Two sleeved hoses carry coolant between the CPU block and the roof-mounted radiator. Its three fans move heat out of the case. The final cooler is confirmed with the build.",
+    image: "06-cpu-loop",
   },
-  aio: {
-    name: "GPU liquid cooler",
-    value: "360 mm AIO",
-    detail:
-      "Accessory concept with a full-cover GPU block, twin coolant hoses and a three-fan radiator. Max-Q board compatibility and radiator clearance are pending verification. The tower configuration uses air-cooled GPUs.",
-  },
+  graphics1: { ...gpu, name: "Upper GPU" },
+  graphics2: { ...gpu, name: "Lower GPU" },
   power: {
     name: "Power supply",
-    value: "Build-specific",
+    value: "Modular PSU",
     detail:
-      "The two graphics cards account for 600 W of rated board power. The final PSU is sized for the complete system and its operating headroom.",
+      "The power supply feeds the board, processor and both GPUs. The two GPUs together are rated at 600 W. The PSU rating is selected for the full configuration.",
+    image: "07-psu",
   },
-  chassis: {
-    name: "Chassis",
-    value: "Office tower",
+  intake: {
+    name: "Front intake fans",
+    value: "Two chassis fans",
     detail:
-      "Side panels, front grille and lid lift away from the frame. Mechanical details illustrate a proposed layout for the actively cooled tower.",
+      "These fans draw air through the front mesh and across the graphics cards and motherboard. Each Max-Q card also has its own onboard fan.",
+    image: "09-intake",
   },
 } as const;
 export type PartId = keyof typeof parts;
-export const partImages: Partial<Record<PartId, string>> = {
-  graphics: "04-dual-maxq",
-  processor: "02-processor",
-  memory: "03-memory",
-  storage: "05-ssd",
-  board: "01-motherboard",
-  aio: "06-gpu-aio",
-};
+
+// The red channel of the Blender object-ID pass stores 20 times the one-based index.
+export const pickingOrder: PartId[] = [
+  "chassis",
+  "board",
+  "processor",
+  "memory",
+  "storage",
+  "cooling",
+  "graphics1",
+  "graphics2",
+  "power",
+  "intake",
+];
+export const assetRoot = "/assets/max-refined/";

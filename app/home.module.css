@@ -43,7 +43,7 @@
   max-width: 100%;
   margin: auto;
 }
-.product img {
+.product > a img {
   display: block;
   width: min(620px, 85vw);
   height: clamp(270px, 48svh, 520px);
@@ -149,7 +149,12 @@
   .hero > p {
     max-width: 23ch;
   }
-  .product img {
+  .product > a img {
     height: clamp(290px, 44svh, 420px);
   }
+}
+
+.product > section {
+  max-width: min(620px, 85vw);
+  margin: 0 auto 12px;
 }

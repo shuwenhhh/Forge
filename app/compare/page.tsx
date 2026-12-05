@@ -1,3 +1,4 @@
+import { MaxInside } from "@/components/max-inside/viewer";
 import { products } from "@/lib/site";
 
 import { hardwareSpecs } from "@/lib/hardware";
@@ -31,22 +32,26 @@ export default function Compare() {
               key={p.id}
               aria-labelledby={"build-" + p.id}
             >
-              <a
-                className="catalogPhoto"
-                href={"/workstations/" + p.id + "/"}
-                aria-label={"View Forge Box " + p.name}
-              >
-                <img
-                  src={"/assets/" + p.id + "-catalog.webp"}
-                  width={1200}
-                  height={480}
-                  alt={
-                    "Front view of the Forge Box " +
-                    p.name +
-                    " enclosure concept"
-                  }
-                />
-              </a>
+              {p.id === "max" ? (
+                <MaxInside />
+              ) : (
+                <a
+                  className="catalogPhoto"
+                  href={"/workstations/" + p.id + "/"}
+                  aria-label={"View Forge Box " + p.name}
+                >
+                  <img
+                    src={"/assets/" + p.id + "-catalog.webp"}
+                    width={1200}
+                    height={480}
+                    alt={
+                      "Front view of the Forge Box " +
+                      p.name +
+                      " enclosure concept"
+                    }
+                  />
+                </a>
+              )}
               <div className="catalogBody">
                 <p className="catalogVendor">NVIDIA</p>
                 <h2 id={"build-" + p.id}>Forge Box {p.name}</h2>
@@ -86,15 +91,6 @@ export default function Compare() {
                 >
                   Configure {p.name}
                 </a>
-                {p.id === "max" && (
-                  <a
-                    className="textLink"
-                    href="/workstations/max/#inside"
-                    style={{ marginTop: 12, color: "#335d61" }}
-                  >
-                    Explore the dual-GPU build in 3D
-                  </a>
-                )}
               </div>
             </article>
           ))}

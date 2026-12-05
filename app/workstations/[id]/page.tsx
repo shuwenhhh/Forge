@@ -25,26 +25,7 @@ export default async function Product(props: Props) {
             Compare Pro and Max
           </a>
           <div className="productLayout">
-            {p.id === "pro" ? (
-              <BoxGallery />
-            ) : (
-              <figure className="boxGallery">
-                <div className="galleryPhoto">
-                  <img
-                    src="/assets/max.webp"
-                    width={1200}
-                    height={900}
-                    alt="Forge Box Max concept enclosure"
-                  />
-                </div>
-                <figcaption className="galleryCaption">
-                  Forge Box Max · Office tower concept
-                  <a className="textLink" href="#inside">
-                    Explore the dual-GPU build in 3D
-                  </a>
-                </figcaption>
-              </figure>
-            )}
+            {p.id === "pro" ? <BoxGallery /> : <MaxInside />}
             <div className="productProfile">
               <h2 id="specifications" className="specTitle">
                 Technical specifications
@@ -103,7 +84,6 @@ export default async function Product(props: Props) {
               )}
             </div>
           </div>
-          {p.id === "max" && <MaxInside />}
         </div>
       </section>
       <FinalCTA />

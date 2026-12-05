@@ -1,260 +1,225 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildTower } from "./model";
-import type { PartId } from "./parts";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { assetRoot, pickingOrder, type PartId } from "./parts";
 
-export function createScene(
+type Point = [number, number, number];
+// Component centers in the exploded display, in the same units as the Blender export.
+const explodedCenters: Record<PartId, Point> = {
+  chassis: [-4.6, 2.35, -1.0],
+  board: [0.2, 3.7, -1.8],
+  processor: [2.75, 4.65, 1.2],
+  memory: [4.95, 4.0, 1.0],
+  storage: [3.65, 3.14, 1.6],
+  cooling: [-0.9, 7.1, 0.4],
+  graphics1: [2.15, 2.23, 2.3],
+  graphics2: [2.2, 0.91, 2.45],
+  power: [-0.65, -0.5, 0.7],
+  intake: [6.25, 1.18, -0.75],
+};
+const defaultDirection = new T.Vector3(7, 5.62 - 2.57, 21.4).normalize();
+const assembledCenter = new T.Vector3(0, 2.57, 0);
+const explodedCenter = new T.Vector3(0.25, 3.15, 0);
+
+function disposeModel(root: T.Object3D) {
+  const materials = new Set<T.Material>();
+  root.traverse((object) => {
+    if (!(object instanceof T.Mesh)) return;
+    object.geometry.dispose();
+    for (const m of Array.isArray(object.material)
+      ? object.material
+      : [object.material])
+      materials.add(m);
+  });
+  materials.forEach((m) => m.dispose());
+}
+
+export async function createScene(
   canvas: HTMLCanvasElement,
-  select: (id: PartId) => void,
-  explode: () => void,
+  signal: AbortSignal,
 ) {
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-  });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0xffffff, 0);
-  renderer.shadowMap.enabled = true;
-  const scene = new T.Scene();
-  const floor = new T.Mesh(
-    new T.PlaneGeometry(32, 32),
-    new T.ShadowMaterial({ opacity: 0.12 }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-  const camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.1, 100);
-  camera.position.set(3.2, 2.6, 9);
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.12, 0);
-  controls.enablePan = false;
-  controls.enableZoom = true;
-  controls.minZoom = 0.65;
-  controls.maxZoom = 3;
-  controls.update();
-  scene.add(new T.HemisphereLight(0xffffff, 0xb1b5ba, 2.0));
-  for (const [x, y, z, intensity] of [
-    [4, 6, 5, 3],
-    [-4, 1, 3, 1.7],
-    [1, 4, -4, 2.5],
-  ]) {
-    const light = new T.DirectionalLight(0xfffaf4, intensity);
-    light.position.set(x, y, z);
-    if (x === 4) {
-      light.castShadow = true;
-      Object.assign(light.shadow.camera, {
-        left: -6,
-        right: 6,
-        top: 6,
-        bottom: -6,
-      });
-      light.shadow.camera.updateProjectionMatrix();
-      light.shadow.mapSize.set(1024, 1024);
-      light.shadow.normalBias = 0.012;
-    }
-    scene.add(light);
+  const response = await fetch(assetRoot + "tower.glb.gz", { signal });
+  if (!response.ok) throw new Error("Model download failed");
+  const bytes = await response.arrayBuffer();
+  const header = new Uint8Array(bytes, 0, 2);
+  const glb =
+    header[0] === 31 && header[1] === 139
+      ? await new Response(
+          new Blob([bytes])
+            .stream()
+            .pipeThrough(new DecompressionStream("gzip")),
+        ).arrayBuffer()
+      : bytes;
+  const { scene: model } = await new GLTFLoader().parseAsync(glb, "");
+  if (signal.aborted) {
+    disposeModel(model);
+    throw new DOMException("Aborted", "AbortError");
   }
-  let disposed = false;
-  const { assemblies, textures } = buildTower(() => {
-    if (!disposed) invalidate();
+  const groups = pickingOrder.map((id) => {
+    const group = model.getObjectByName(id);
+    if (!group) throw new Error("Missing model component " + id);
+    const bounds = new T.Box3().setFromObject(group);
+    const center = bounds.getCenter(new T.Vector3());
+    const travel = new T.Vector3(...explodedCenters[id]).sub(center);
+    group.traverse((o) => {
+      o.userData.part = id;
+    });
+    return { id, group, center, bounds, travel };
   });
-  const groups = assemblies.map((a) => a.group);
-  scene.add(...groups);
-  let selected: PartId | null = null;
-  let inspectRadius = 1;
-  const overviewDirection = camera.position.clone().sub(controls.target);
-  let fraction = 0,
-    target = 0,
-    lastTime = 0,
-    job = 0;
+  let renderer: T.WebGLRenderer;
+  try {
+    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (error) {
+    disposeModel(model);
+    throw error;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setClearColor(0, 0);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  const world = new T.Scene();
+  world.add(model, new T.HemisphereLight(0xffffff, 0xb8c0c6, 1));
+  const pmrem = new T.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const lightMap = pmrem.fromScene(room, 0.04);
+  world.environment = lightMap.texture;
+  world.environmentIntensity = 0.85;
+  room.dispose();
+  pmrem.dispose();
+  const key = new T.DirectionalLight(0xfffaf3, 2.25);
+  key.position.set(-4, 9, 7);
+  world.add(key);
+  const camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.02, 100);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enablePan = false;
+  controls.minZoom = 0.65;
+  controls.maxZoom = 4;
+  let selected: PartId | null = null,
+    amount = 0,
+    target = 0;
   let width = 1,
-    height = 1;
-  function frame(now: number) {
-    job = 0;
-    const dt = Math.min((now - lastTime) / 1000, 0.06);
-    lastTime = now;
-    fraction += (target - fraction) * (1 - Math.exp(-dt * 8));
-    if (Math.abs(target - fraction) < 0.002) fraction = target;
+    height = 1,
+    frame = 0,
+    last = 0,
+    partSpan = 1;
+  const savedDirection = defaultDirection.clone();
+  const nextCenter = new T.Vector3();
+  function orient(center: T.Vector3, direction: T.Vector3) {
+    controls.target.copy(center);
+    camera.position.copy(direction).normalize().multiplyScalar(22).add(center);
+    camera.zoom = 1;
+    controls.update();
+  }
+  function draw(time: number) {
+    frame = 0;
+    const dt = Math.min(0.06, (time - last) / 1000);
+    last = time;
     if (!selected) {
-      for (const { group, travel, turn, id } of assemblies) {
-        group.visible = id !== "aio" || fraction > 0.06;
-        group.position.copy(travel).multiplyScalar(fraction);
-        group.rotation.set(0, turn * fraction, 0);
-        if (id === "aio") {
-          // The optional cooler appears on a separate display position outside the chassis.
-          group.position.copy(travel);
-          group.scale.setScalar(
-            Math.min(1, Math.max(0.001, (fraction - 0.06) / 0.4)),
-          );
-        }
-      }
-      const centerX = 1.28 * fraction;
-      camera.position.x += centerX - controls.target.x;
-      controls.target.x = centerX;
-      floor.position.y = -1.86 - 0.59 * fraction;
+      amount += (target - amount) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(target - amount) < 0.002) amount = target;
+      for (const p of groups)
+        p.group.position.copy(p.travel).multiplyScalar(amount);
+      nextCenter.lerpVectors(assembledCenter, explodedCenter, amount);
+      camera.position.add(nextCenter.clone().sub(controls.target));
+      controls.target.copy(nextCenter);
     }
     const aspect = width / height;
-    const vertical = selected
-      ? (2.15 * inspectRadius) / Math.min(1, aspect)
-      : Math.max(4.9 + 2 * fraction, (4.8 + 5.9 * fraction) / aspect);
-    camera.top = vertical / 2;
+    const span = selected
+      ? partSpan / Math.min(1, aspect)
+      : Math.max(6.08 + 4.25 * amount, (7.39 + 8.55 * amount) / aspect);
+    camera.top = span / 2;
     camera.bottom = -camera.top;
     camera.right = camera.top * aspect;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-    if (fraction !== target) invalidate();
+    renderer.render(world, camera);
+    if (!selected && amount !== target) invalidate();
   }
   function invalidate() {
-    if (!job) job = requestAnimationFrame(frame);
+    if (!frame) frame = requestAnimationFrame(draw);
   }
   const resize = new ResizeObserver(() => {
-    const bounds = canvas.getBoundingClientRect();
-    width = Math.max(1, bounds.width);
-    height = Math.max(1, bounds.height);
+    const r = canvas.getBoundingClientRect();
+    width = Math.max(1, r.width);
+    height = Math.max(1, r.height);
     renderer.setSize(width, height, false);
     invalidate();
   });
   resize.observe(canvas);
   controls.addEventListener("change", invalidate);
+  orient(assembledCenter, defaultDirection);
   const ray = new T.Raycaster();
-  let startX = 0,
-    startY = 0,
-    dragged = false;
-  function down(e: PointerEvent) {
-    startX = e.clientX;
-    startY = e.clientY;
-    dragged = !e.isPrimary;
-  }
-  function move(e: PointerEvent) {
-    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) dragged = true;
-  }
-  function up(e: PointerEvent) {
-    if (dragged || e.button !== 0 || !e.isPrimary) return;
-    const b = canvas.getBoundingClientRect();
-    ray.setFromCamera(
-      new T.Vector2(
-        (2 * (e.clientX - b.left)) / b.width - 1,
-        1 - (2 * (e.clientY - b.top)) / b.height,
-      ),
-      camera,
-    );
-    if (selected) return;
-    const hit = ray.intersectObjects(
-      groups.filter((group) => group.visible),
-      true,
-    )[0];
-    if (hit) {
-      if (target === 0) explode();
-      else select(hit.object.userData.part);
-    }
-  }
-  function keys(e: KeyboardEvent) {
-    const directions: Record<string, [number, number]> = {
-      ArrowLeft: [-0.15, 0],
-      ArrowRight: [0.15, 0],
-      ArrowUp: [0, -0.12],
-      ArrowDown: [0, 0.12],
-    };
-    const offset = directions[e.key];
-    if (!offset) return;
-    e.preventDefault();
-    const spherical = new T.Spherical().setFromVector3(
-      camera.position.clone().sub(controls.target),
-    );
-    spherical.theta += offset[0];
-    spherical.phi += offset[1];
-    spherical.makeSafe();
-    camera.position.setFromSpherical(spherical).add(controls.target);
-    controls.update();
-  }
-  canvas.addEventListener("pointerdown", down);
-  canvas.addEventListener("pointermove", move);
-  canvas.addEventListener("pointerup", up);
-  canvas.addEventListener("keydown", keys);
-  invalidate();
   return {
-    spread(value: number) {
-      target = value;
+    hit(x: number, y: number): PartId | null {
+      if (selected) return null;
+      ray.setFromCamera(new T.Vector2(2 * x - 1, 1 - 2 * y), camera);
+      return (
+        ray.intersectObjects(model.children, true)[0]?.object.userData.part ??
+        null
+      );
+    },
+    resetOverview() {
+      amount = target = 0;
+      orient(assembledCenter, defaultDirection);
+      invalidate();
+    },
+    spread(open: boolean) {
+      target = open ? 1 : 0;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches)
-        fraction = value;
+        amount = target;
       invalidate();
     },
     inspect(id: PartId | null) {
-      if (id === selected) return;
+      if (selected === id) return;
       if (!selected)
-        overviewDirection
-          .copy(camera.position)
-          .sub(controls.target)
-          .normalize()
-          .multiplyScalar(10);
+        savedDirection.copy(camera.position).sub(controls.target).normalize();
       selected = id;
-      floor.visible = !id;
-      camera.zoom = 1;
-      controls.target.set(id ? 0 : 1.28 * fraction, id ? 0 : 0.12, 0);
-      if (id) {
-        const bounds = new T.Box3();
-        let index = 0;
-        for (const part of assemblies) {
-          const g = part.group;
-          g.visible = part.id === id;
-          if (!g.visible) continue;
-          g.scale.setScalar(1);
-          g.rotation.set(0, 0, 0);
-          g.position
-            .copy(part.travel)
-            .multiplyScalar(id === "chassis" || id === "cooling" ? 0.5 : 0);
-          // Display all four DIMMs face-on in individual rows for close inspection.
-          if (id === "memory") {
-            g.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
-            const center = new T.Box3()
-              .setFromObject(g)
-              .getCenter(new T.Vector3());
-            g.position.sub(center);
-            g.position.y += 0.4 - index * 0.27;
-          }
-          if (id === "graphics")
-            g.position.set(index * 0.28, -index * 0.08, index * 0.12);
-          bounds.expandByObject(g);
-          index++;
-        }
-        const center = bounds.getCenter(new T.Vector3());
-        // Center in model space so the entire selected component or kit orbits together.
-        for (const part of assemblies)
-          if (part.group.visible) part.group.position.sub(center);
-        inspectRadius = bounds.getBoundingSphere(new T.Sphere()).radius;
-        const direction =
-          id === "graphics"
-            ? new T.Vector3(-3, 5, 8)
-            : new T.Vector3(1.4, 1.8, 9);
-        camera.position.copy(direction.normalize().multiplyScalar(10));
-      } else {
-        camera.position.copy(controls.target).add(overviewDirection);
+      for (const p of groups) {
+        p.group.visible = !id || p.id === id;
+        p.group.position.copy(p.travel).multiplyScalar(id ? 0 : amount);
       }
-      controls.update();
+      if (id) {
+        const part = groups.find((p) => p.id === id)!;
+        const size = part.bounds.getSize(new T.Vector3());
+        partSpan = Math.max(size.x, size.y, size.z) * 1.14;
+        const direction = id.startsWith("graphics")
+          ? new T.Vector3(1.8, 3.5, 5)
+          : id === "memory" || id === "intake"
+            ? new T.Vector3(5, 1.2, 2.5)
+            : defaultDirection;
+        orient(part.center, direction);
+      } else
+        orient(
+          nextCenter.lerpVectors(assembledCenter, explodedCenter, amount),
+          savedDirection,
+        );
       invalidate();
     },
+    orbit(key: string) {
+      const angular: Record<string, Point> = {
+        ArrowLeft: [-0.14, 0, 0],
+        ArrowRight: [0.14, 0, 0],
+        ArrowUp: [0, -0.14, 0],
+        ArrowDown: [0, 0.14, 0],
+      };
+      const delta = angular[key];
+      if (!delta) return;
+      const spherical = new T.Spherical().setFromVector3(
+        camera.position.clone().sub(controls.target),
+      );
+      spherical.theta += delta[0];
+      spherical.phi += delta[1];
+      spherical.makeSafe();
+      camera.position.setFromSpherical(spherical).add(controls.target);
+      controls.update();
+    },
     dispose() {
-      disposed = true;
       resize.disconnect();
-      cancelAnimationFrame(job);
+      cancelAnimationFrame(frame);
       controls.removeEventListener("change", invalidate);
       controls.dispose();
-      canvas.removeEventListener("pointerdown", down);
-      canvas.removeEventListener("pointermove", move);
-      canvas.removeEventListener("pointerup", up);
-      canvas.removeEventListener("keydown", keys);
-      const materials = new Set<T.Material>();
-      scene.traverse((obj) => {
-        if (obj instanceof T.DirectionalLight) obj.shadow.dispose();
-        if (obj instanceof T.Mesh) {
-          obj.geometry.dispose();
-          materials.add(obj.material);
-        }
-      });
-      materials.forEach((m) => m.dispose());
-      textures.forEach((t) => t.dispose());
+      disposeModel(model);
+      lightMap.dispose();
       renderer.dispose();
     },
   };
