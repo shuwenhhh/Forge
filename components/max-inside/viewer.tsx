@@ -31,7 +31,7 @@ function photoPart(map: ImageData, x: number, y: number): PartId | null {
     : null;
 }
 
-export function MaxInside() {
+export function MaxInside({ placement = "product" }: { placement?: "home" | "product" }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Awaited<ReturnType<typeof createScene>> | null>(null);
   const map = useRef<ImageData | null>(null);
@@ -83,7 +83,7 @@ export function MaxInside() {
           void load();
         }
       },
-      { rootMargin: "400px" },
+      { rootMargin: placement === "home" ? "0px" : "400px" },
     );
     observer.observe(el);
     el.addEventListener("webglcontextlost", fallback);
@@ -94,7 +94,7 @@ export function MaxInside() {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, []);
+  }, [placement]);
   useEffect(() => {
     scene.current?.spread(spread);
   }, [spread, state]);
@@ -128,7 +128,7 @@ export function MaxInside() {
       aria-label="Inside Forge Box Max"
     >
       <div className={styles.bar}>
-        <strong>{part ? part.name : "Forge Box Max"}</strong>
+        <strong>{part ? part.name : placement === "home" ? "3D view" : "Forge Box Max"}</strong>
         {selected ? (
           <button onClick={() => inspect(null)}>Back to tower</button>
         ) : (
