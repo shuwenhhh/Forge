@@ -4,7 +4,7 @@
 .inside header p {font:550 .73rem var(--mono);letter-spacing:.1em;color:#68645e;}
 .inside h2 {margin:8px 0 30px;font-size:clamp(2.6rem,4.6vw,5rem);line-height:1.02;letter-spacing:-.06em;}
 .insideGrid {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);align-items:start;gap:clamp(25px,6vw,95px);}
-.inside .stage {background:white;border:1px solid #deded9;border-radius:14px;}
+.stage:has(.model:focus-visible),.stage:has(.cover:focus-visible) {outline:2px solid #6a5430;outline-offset:2px;}
 .cover,.cover img,.wash {position:absolute;inset:0;width:100%;height:100%;}
 .cover {z-index:2;transition:transform .8s cubic-bezier(.42,0,.18,1);cursor:pointer;background:transparent;border:0;padding:0;}
 .wash {background:#eaa73c;opacity:.29;mask:url('/assets/max-reveal/cover.webp') center/contain no-repeat;transition:opacity .2s;}
