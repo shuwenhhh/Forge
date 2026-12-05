@@ -1,4 +1,3 @@
-import { MaxInside } from "@/components/max-inside/viewer";
 import { products } from "@/lib/site";
 
 import { hardwareSpecs } from "@/lib/hardware";
@@ -32,26 +31,26 @@ export default function Compare() {
               key={p.id}
               aria-labelledby={"build-" + p.id}
             >
-              {p.id === "max" ? (
-                <MaxInside />
-              ) : (
-                <a
-                  className="catalogPhoto"
-                  href={"/workstations/" + p.id + "/"}
-                  aria-label={"View Forge Box " + p.name}
-                >
-                  <img
-                    src={"/assets/" + p.id + "-catalog.webp"}
-                    width={1200}
-                    height={480}
-                    alt={
-                      "Front view of the Forge Box " +
-                      p.name +
-                      " enclosure concept"
-                    }
-                  />
-                </a>
-              )}
+              <a
+                className="catalogPhoto"
+                href={"/workstations/" + p.id + "/"}
+                aria-label={"View Forge Box " + p.name}
+              >
+                <img
+                  src={
+                    p.id === "max"
+                      ? "/assets/max-refined/closed-tower.webp"
+                      : "/assets/pro-catalog.webp"
+                  }
+                  width={p.id === "max" ? 1440 : 1200}
+                  height={p.id === "max" ? 1160 : 480}
+                  alt={
+                    p.id === "max"
+                      ? "Closed Forge Box Max tower with Forge branding on the side panel"
+                      : "Front view of the Forge Box Pro enclosure concept"
+                  }
+                />
+              </a>
               <div className="catalogBody">
                 <p className="catalogVendor">NVIDIA</p>
                 <h2 id={"build-" + p.id}>Forge Box {p.name}</h2>

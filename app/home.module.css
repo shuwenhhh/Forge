@@ -154,7 +154,6 @@
   }
 }
 
-.product > section {
-  max-width: min(620px, 85vw);
-  margin: 0 auto 12px;
+.product > a .closedTower {
+  object-fit: contain;
 }

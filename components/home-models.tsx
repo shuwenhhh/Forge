@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { MaxInside } from "./max-inside/viewer";
 import { products } from "@/lib/site";
 import styles from "@/app/home.module.css";
 
@@ -8,22 +7,27 @@ export function HomeModels() {
   const [model, setModel] = useState<(typeof products)[number]>(products[0]);
   return (
     <figure className={styles.product}>
-      {model.id === "max" ? (
-        <MaxInside />
-      ) : (
-        <a
-          href={"/workstations/" + model.id + "/"}
-          aria-label={"View Forge Box " + model.name + " specifications"}
-        >
-          <img
-            src={"/assets/" + model.id + "-catalog.webp"}
-            width={1600}
-            height={640}
-            fetchPriority="high"
-            alt={"Forge Box " + model.name + " concept, front view"}
-          />
-        </a>
-      )}
+      <a
+        href={"/workstations/" + model.id + "/"}
+        aria-label={"Explore Forge Box " + model.name}
+      >
+        <img
+          className={model.id === "max" ? styles.closedTower : undefined}
+          src={
+            model.id === "max"
+              ? "/assets/max-refined/closed-tower.webp"
+              : "/assets/pro-catalog.webp"
+          }
+          width={model.id === "max" ? 1440 : 1600}
+          height={model.id === "max" ? 1160 : 640}
+          fetchPriority="high"
+          alt={
+            model.id === "max"
+              ? "Forge Box Max with its black mesh side cover and Forge wordmark"
+              : "Forge Box Pro concept, front view"
+          }
+        />
+      </a>
       <figcaption>
         <div
           role="group"
@@ -42,7 +46,7 @@ export function HomeModels() {
           ))}
         </div>
         {model.id === "max" ? (
-          <a href="/workstations/max/">View Max specifications</a>
+          <a href="/workstations/max/">Explore inside Max</a>
         ) : (
           <span>Enclosure concept</span>
         )}
