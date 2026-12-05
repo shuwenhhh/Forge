@@ -20,15 +20,15 @@ export function HomeModels() {
           src={
             model.id === "max"
               ? "/assets/max-refined/exterior-studio.webp"
-              : "/assets/pro-catalog.webp"
+              : "/assets/pro-forge-studio.webp"
           }
-          width={model.id === "max" ? 2400 : 1600}
-          height={model.id === "max" ? 960 : 640}
+          width={2400}
+          height={960}
           fetchPriority="high"
           alt={
             model.id === "max"
               ? "Forge Box Max with its black mesh side cover and Forge wordmark"
-              : "Forge Box Pro concept, front view"
+              : "Forge Box Pro concept with a graphite grille and silver Forge badge"
           }
         />
       </a>
