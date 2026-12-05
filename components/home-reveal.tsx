@@ -1,120 +1,104 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { List, X } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import { buildTime } from "@/lib/order";
 import { parts, pickingOrder, type PartId } from "./max-inside/parts";
-import type { createScene } from "./max-inside/scene";
+import { partSpecs } from "./max-inside/part-specs";
+import type { inspectScene } from "./max-inside/inspect-scene";
 import s from "./home-reveal.module.css";
 
-type Scene = Awaited<ReturnType<typeof createScene>>;
-const clamp = (n: number) => Math.max(0, Math.min(1, n));
-const art = "/assets/max-reveal/";
+const art="/assets/max-reveal/";
+type Scene=Awaited<ReturnType<typeof inspectScene>>;
+type Regions={w:number;h:number;pixels:Uint8Array};
 
-export function HomeReveal() {
-  const track = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<Scene | null>(null);
-  const hitMap = useRef<ImageData | null>(null);
-  const start = useRef<{x:number;y:number;moved:boolean}|null>(null);
-  const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [live, setLive] = useState(false);
-  const [introHidden, setIntroHidden] = useState(false);
-  const [part, setPart] = useState<PartId|null>(null);
-  const [menu, setMenu] = useState(false);
-
-  useEffect(() => {
-    const node=track.current!, el=canvas.current!, pin=node.querySelector<HTMLElement>('[data-pin]')!;
-    const controller = new AbortController();
-    const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-    let loading=false, frame=0, wasOpen=false;
-    async function load(){
-      if(loading) return; loading=true;
-      const img=new Image(); img.src=art+"parts.png";
-      void img.decode().then(()=>{
-        if(controller.signal.aborted) return;
-        const c=document.createElement("canvas"); c.width=img.width;c.height=img.height;
-        const ctx=c.getContext("2d"); if(ctx){ctx.drawImage(img,0,0);hitMap.current=ctx.getImageData(0,0,c.width,c.height);}
+export function HomeReveal(){
+  const [open,setOpen]=useState(false),[live,setLive]=useState(false);
+  const [part,setPart]=useState<PartId|null>(null),[hover,setHover]=useState<PartId|null>(null);
+  const [regions,setRegions]=useState<Regions|null>(null);
+  const [ready,setReady]=useState(false);
+  const stage=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null),tint=useRef<HTMLCanvasElement>(null), scene=useRef<Scene|null>(null);
+  const pointer=useRef<{id:number;x:number;y:number;ox:number;oy:number;moved:boolean}|null>(null);
+  const active=hover??part;
+  useEffect(()=>{
+    const controller=new AbortController();
+    const ob=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;ob.disconnect();
+      void fetch(art+"regions.bin",{signal:controller.signal}).then(r=>r.arrayBuffer()).then(buf=>{
+        const v=new DataView(buf),w=v.getUint16(0,true),h=v.getUint16(2,true),pixels=new Uint8Array(w*h);
+        for(let i=4,n=0;i+2<v.byteLength;i+=3){const end=n+v.getUint16(i,true);pixels.fill(v.getUint8(i+2),n,end);n=end;}
+        if(!controller.signal.aborted)setRegions({w,h,pixels});
       }).catch(()=>{});
-      try {
-        const {createScene}=await import("./max-inside/scene");
-        if(controller.signal.aborted)return;
-        const view=await createScene(el,controller.signal);
-        if(controller.signal.aborted){view.dispose();return;}
-        scene.current=view;setReady(true);
-      }catch{/* The rendered assembly and its part map remain interactive. */}
-    }
-    function update(){
-      frame=0;
-      const range=Math.max(1,node.offsetHeight-pin.offsetHeight);
-      const distance=clamp(-node.getBoundingClientRect().top/range);
-      const raw=clamp((distance-.035)/.65);
-      const p=reduce.matches?(raw>=.5?1:0):raw*raw*(3-2*raw);
-      node.style.setProperty("--slide",(-114*p)+"%");
-      node.style.setProperty("--lift",(-3*Math.sin(Math.PI*p))+"%");
-      node.style.setProperty("--intro",String(1-clamp(p/.30)));
-      node.style.setProperty("--caption",String(clamp((p-.46)/.45)));
-      const fully=p>=.999;
-      setOpen(fully);setIntroHidden(p>.32);
-      if(raw>.03) void load();
-      if(wasOpen&&!fully){setLive(false);setPart(null);setMenu(false);scene.current?.resetOverview();}
-      wasOpen=fully;
-    }
-    function schedule(){if(!frame)frame=requestAnimationFrame(update);}
-    const contextLost=()=>{setReady(false);setLive(false)};
-    // The home sequence uses the wheel for document scrolling, including over the model.
-    const wheel=(ev:WheelEvent)=>ev.stopImmediatePropagation();
-    el.addEventListener("wheel",wheel,{capture:true,passive:true});
-    el.addEventListener("webglcontextlost",contextLost);
-    window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);
-    reduce.addEventListener("change",schedule);update();
-    return ()=>{controller.abort();cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);
-      window.removeEventListener("resize",schedule);reduce.removeEventListener("change",schedule);
-      el.removeEventListener("webglcontextlost",contextLost);el.removeEventListener("wheel",wheel,true);
-      scene.current?.dispose();scene.current=null;};
+    },{rootMargin:"300px"});ob.observe(stage.current!);
+    return ()=>{ob.disconnect();controller.abort();};
   },[]);
-
-  function pick(x:number,y:number){
+  useEffect(()=>{
+    if(!open)return;const controller=new AbortController(), el=canvas.current!;
+    function lost(){setLive(false);setReady(false);}
+    el.addEventListener("webglcontextlost",lost);
+    void import("./max-inside/inspect-scene").then(async({inspectScene})=>{
+      if(controller.signal.aborted)return;const model=await inspectScene(el,controller.signal);
+      if(controller.signal.aborted){model.dispose();return;}
+      scene.current=model;setReady(true);
+    }).catch(()=>{});
+    return ()=>{controller.abort();el.removeEventListener("webglcontextlost",lost);scene.current?.dispose();scene.current=null;};
+  },[open]);
+  useEffect(()=>{
+    if(live){scene.current?.tint(active);return;}
+    const ctx=tint.current?.getContext("2d");if(!ctx||!regions)return;
+    const {w,h,pixels}=regions;ctx.clearRect(0,0,w,h);if(!active)return;
+    const id=pickingOrder.indexOf(active)+1,image=ctx.createImageData(w,h);
+    for(let i=0;i<pixels.length;i++)if(pixels[i]===id){const j=i*4;image.data[j]=255;image.data[j+1]=165;image.data[j+2]=42;image.data[j+3]=152;}
+    ctx.putImageData(image,0,0);
+  },[active,regions,live]);
+  function hit(e:React.PointerEvent<HTMLCanvasElement>){
+    const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    if(x<0||x>=1||y<0||y>=1)return null;
     if(live)return scene.current?.hit(x,y)??null;
-    const m=hitMap.current;if(!m||x<0||x>=1||y<0||y>=1)return null;
-    const i=(Math.floor(y*m.height)*m.width+Math.floor(x*m.width))*4;
-    return m.data[i+3]>127?pickingOrder[Math.round(m.data[i]/20)-1]??null:null;
+    return regions?pickingOrder[regions.pixels[Math.floor(y*regions.h)*regions.w+Math.floor(x*regions.w)]-1]??null:null;
   }
-  return <section ref={track} className={s.track} id="workstations" aria-label="Explore Forge Box Max Dual">
-    <div className={s.anchor} id="inside-max" aria-hidden="true"/>
-    <div className={s.pin} data-pin>
-      <div className={s.layout}>
-        <div className={s.copy}>
-          <div className={s.intro} inert={introHidden}>
-            <h1>Private AI for your team.</h1>
-            <p>Run models and work with your company’s documents on one computer, in your office.</p>
-            <div className={s.actions}><a href="#inside-max">Look inside</a><a href="/order/">Order</a></div>
-            <small>{buildTime}</small>
+  function close(){setOpen(false);setLive(false);setReady(false);setPart(null);setHover(null);pointer.current=null;}
+  return <>
+    <section className={s.hero} id="workstations" aria-label="Explore Forge Box Max Dual"><div className={s.layout}>
+      <div className={s.copy}><div className={s.intro}>
+        <h1>Private AI for your team.</h1>
+        <p>Run models and work with your company’s documents on one computer, in your office.</p>
+        <div className={s.actions}><a href="#inside-max">Look inside</a><a href="/order/">Order</a></div>
+        <small>{buildTime}</small>
+      </div></div>
+      <div className={s.stage}><img src={art+"body.webp"} width="1224" height="1008" fetchPriority="high" alt="Forge Box Max Dual office tower"/><img src={art+"cover.webp"} width="1224" height="1008" fetchPriority="high" alt=""/></div>
+    </div></section>
+    <section id="inside-max" className={s.inside} aria-labelledby="inside-title">
+      <header><p>FORGE BOX MAX DUAL</p><h2 id="inside-title">What’s Inside</h2></header>
+      <div className={s.insideGrid}>
+        <div>
+          <div ref={stage} className={s.stage} data-open={open} data-live={live} data-tint={active??""}>
+            <img src={art+"body.webp"} width="1224" height="1008" alt="Open Forge tower with two RTX PRO 6000 Blackwell Max-Q GPUs"/>
+            <canvas className={s.tint} ref={tint} width={regions?.w??680} height={regions?.h??560} aria-hidden="true"/>
+            <canvas className={s.model} ref={canvas} tabIndex={open?0:-1} aria-label="Inspect the workstation. Drag to rotate, or use arrow keys. Choose any component from the adjacent menu."
+              onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId);}}
+              onPointerMove={e=>{const d=pointer.current;if(!d){if(e.pointerType==="mouse")setHover(hit(e));return;}if(d.id!==e.pointerId)return;
+                if(Math.hypot(e.clientX-d.ox,e.clientY-d.oy)>5)d.moved=true;
+                if(d.moved&&ready){setHover(null);setLive(true);scene.current?.orbit(e.clientX-d.x,e.clientY-d.y);}
+                d.x=e.clientX;d.y=e.clientY;}}
+              onPointerUp={e=>{const d=pointer.current;pointer.current=null;if(d&&!d.moved){const id=hit(e);if(id)setPart(id);}}}
+              onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerLeave={()=>setHover(null)}
+              onKeyDown={e=>{if(ready&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();setLive(true);setHover(null);scene.current?.orbit(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
+            <button className={s.cover} tabIndex={open?-1:0} aria-label="Slide the side panel open" aria-hidden={open} disabled={open} onClick={()=>setOpen(true)}>
+              <img src={art+"cover.webp"} width="1224" height="1008" alt=""/><span className={s.wash}/><span className={s.tab}><ArrowLeft size={16}/> Open panel</span>
+            </button>
           </div>
-          <div className={s.caption} inert={!open}>
-            {part ? <div className={s.detail} aria-live="polite">
-              <button aria-label="Close part details" onClick={()=>setPart(null)}><X size={18}/></button>
-              <small>{parts[part].name}</small><h2>{parts[part].value}</h2><p>{parts[part].detail}</p>
-            </div> : <h2>Two GPUs. <span>192 GB</span> of <span>GPU memory.</span></h2>}
+          {open&&<div className={s.under}><span>{ready?"Drag to rotate · Select a component":"Select a component"}</span><button onClick={close}><RotateCcw size={14}/> Close panel</button></div>}
+        </div>
+        <aside className={s.info} aria-label="Component specifications">
+          {open&&<label>Component<select value={part??""} onChange={e=>{setPart((e.target.value||null) as PartId|null);setHover(null);}}>
+            <option value="">Select a component</option>{pickingOrder.map(id=><option key={id} value={id}>{parts[id].name}</option>)}</select></label>}
+          <div aria-live="polite">
+            {part?<><h3>{parts[part].value}</h3><dl>{partSpecs[part].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>{parts[part].detail}</p></>:
+              <><h3>{open?"Explore the components.":"Open the side panel."}</h3><p>{open?"Hover over a part to highlight it. Select it to see its specifications.":"Select the amber panel to see the two GPUs and the hardware around them."}</p></>}
           </div>
-        </div>
-        <div className={s.stage} data-open={open} data-live={live}>
-          <img className={s.body} src={art+"body.webp"} width="1224" height="1008" fetchPriority="high" alt="Forge Box Max Dual with two stacked RTX PRO 6000 Blackwell Max-Q graphics cards"/>
-          <img className={s.cover} src={art+"cover.webp"} width="1224" height="1008" fetchPriority="high" alt=""/>
-          <canvas ref={canvas} tabIndex={open?0:-1} aria-label="Drag to rotate the workstation or use the arrow keys. Click a part for specifications."
-            onPointerDown={e=>{if(e.isPrimary)start.current={x:e.clientX,y:e.clientY,moved:false};}}
-            onPointerMove={e=>{const d=start.current;if(!d||!open)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4){d.moved=true;if(ready)setLive(true);}}}
-            onPointerCancel={()=>{start.current=null;}}
-            onPointerUp={e=>{const d=start.current;start.current=null;if(!open||!d||d.moved)return;const r=e.currentTarget.getBoundingClientRect();const id=pick((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);if(id){setPart(id);setMenu(false);}}}
-            onKeyDown={e=>{if(e.key.startsWith("Arrow")&&ready){e.preventDefault();setLive(true);scene.current?.orbit(e.key);}if(e.key==="Escape")setPart(null);}}
-          />
-          {open&&<div className={s.tools}>
-            <button title="Inspect components" aria-label="Inspect components" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={17}/>:<List size={18}/>}</button>
-            {menu&&<div className={s.list}>{pickingOrder.map(id=><button key={id} onClick={()=>{setPart(id);setMenu(false);}}>{parts[id].name}</button>)}</div>}
-          </div>}
-        </div>
+        </aside>
       </div>
-    </div>
-  </section>;
+    </section>
+  </>;
 }
