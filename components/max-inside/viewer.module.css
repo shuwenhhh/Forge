@@ -50,7 +50,10 @@
 .stage canvas:active {
   cursor: grabbing;
 }
-.stage canvas:focus-visible {
+.photoInput {
+  opacity: 0;
+}
+.stage:has(canvas:focus-visible) {
   outline: 2px solid #354fa8;
   outline-offset: -3px;
 }

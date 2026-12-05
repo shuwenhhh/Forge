@@ -144,6 +144,7 @@ export function MaxInside() {
       <div className={styles.stage}>
         <canvas
           ref={canvas}
+          className={photo ? styles.photoInput : undefined}
           tabIndex={0}
           aria-label="Forge Box Max. Select a part, drag to rotate or use the arrow keys. A component menu follows."
           onPointerDown={(e) => {
