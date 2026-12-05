@@ -12,14 +12,13 @@ export function HomeModels() {
         aria-label={"Explore Forge Box " + model.name}
       >
         <img
-          className={model.id === "max" ? styles.closedTower : undefined}
           src={
             model.id === "max"
-              ? "/assets/max-refined/closed-tower.webp"
+              ? "/assets/max-refined/exterior-studio.webp"
               : "/assets/pro-catalog.webp"
           }
-          width={model.id === "max" ? 1440 : 1600}
-          height={model.id === "max" ? 1160 : 640}
+          width={model.id === "max" ? 2400 : 1600}
+          height={model.id === "max" ? 960 : 640}
           fetchPriority="high"
           alt={
             model.id === "max"

@@ -39,11 +39,11 @@ export default function Compare() {
                 <img
                   src={
                     p.id === "max"
-                      ? "/assets/max-refined/closed-tower.webp"
+                      ? "/assets/max-refined/exterior-studio.webp"
                       : "/assets/pro-catalog.webp"
                   }
-                  width={p.id === "max" ? 1440 : 1200}
-                  height={p.id === "max" ? 1160 : 480}
+                  width={p.id === "max" ? 2400 : 1200}
+                  height={p.id === "max" ? 960 : 480}
                   alt={
                     p.id === "max"
                       ? "Closed Forge Box Max tower with Forge branding on the side panel"
