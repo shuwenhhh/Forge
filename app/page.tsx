@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
-import { HomeModels } from "@/components/home-models";
+import { HomeEnclosure } from "@/components/home-models";
+import { buildTime } from "@/lib/order";
 import styles from "./home.module.css";
 
 export default function Home() {
@@ -10,12 +11,16 @@ export default function Home() {
         aria-labelledby="box-title"
         className={styles.hero}
       >
-        <h1 id="box-title">Forge Box</h1>
-        <p>A private AI workstation for your team.</p>
-        <a className={styles.primary} href="/compare/">
-          Compare Pro and Max
-        </a>
-        <HomeModels />
+        <div className={styles.intro}>
+          <h1 id="box-title">Private AI for your team.</h1>
+          <p>Run models and work with your company’s documents on one computer, in your office.</p>
+          <div className={styles.actions}>
+            <a className={styles.secondary} href="/workstations/max/">Learn more</a>
+            <a className={styles.primary} href="/order/">Order</a>
+          </div>
+          <p className={styles.leadTime}>{buildTime}</p>
+        </div>
+        <HomeEnclosure />
       </section>
       <section className={styles.workspace} aria-labelledby="workspace-title">
         <div>

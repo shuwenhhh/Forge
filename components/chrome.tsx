@@ -99,8 +99,9 @@ export function SiteHeader() {
         </nav>
         <div className="headActions">
           <Button variant="light" asChild>
-            <a href="/contact/?type=demo">Book a demo</a>
+            <a href="/contact/?type=demo">Talk to us</a>
           </Button>
+          <Button className="orderAction" variant="light" asChild><a href="/order/">Order</a></Button>
           <button
             className="menubtn"
             aria-label={mobile ? "Close navigation" : "Open navigation"}

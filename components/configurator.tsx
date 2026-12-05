@@ -35,11 +35,11 @@ function ConfigurationChoice({
     </fieldset>
   );
 }
-export function Configurator({ id }: { id: string }) {
+export function Configurator({ id, presetGpu }: { id: string; presetGpu?: string }) {
   const p = products.find((p) => p.id === id)!;
   const [ram, setRam] = useState<string>(p.ram[0]);
   const [storage, setStorage] = useState<string>(p.drive[0]);
-  const [towerGpu, setTowerGpu] = useState<string>(maxTowerOptions[0]);
+  const [towerGpu, setTowerGpu] = useState<string>(presetGpu ?? maxTowerOptions[0]);
   const [quantity, setQuantity] = useState("1");
   return (
     <form className="boxConfig" action="/contact/" method="get">
@@ -56,7 +56,8 @@ export function Configurator({ id }: { id: string }) {
           {p.gpu} · {p.vram} per GPU
         </strong>
       </div>
-      {p.id === "max" && (
+      {p.id === "max" && presetGpu && <input type="hidden" name="towerGpu" value={presetGpu} />}
+      {p.id === "max" && !presetGpu && (
         <>
           <label>
             GPU configuration per tower
