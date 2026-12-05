@@ -134,3 +134,17 @@
     height: clamp(350px, 73vw, 480px);
   }
 }
+
+.partPhoto {
+  display: block;
+  width: 100%;
+  height: clamp(134px, 15vw, 205px);
+  object-fit: contain;
+  background: #fff;
+}
+@media (min-width: 851px) {
+  .viewer {
+    position: sticky;
+    top: 10px;
+  }
+}

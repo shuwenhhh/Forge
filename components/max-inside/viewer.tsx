@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { parts, type PartId } from "./parts";
+import { parts, partImages, type PartId } from "./parts";
 import type { createScene } from "./scene";
 import styles from "./viewer.module.css";
 
@@ -11,7 +11,7 @@ export function MaxInside() {
     "loading",
   );
   const [selected, setSelected] = useState<PartId | null>(null);
-  const [spread, setSpread] = useState(100);
+  const [spread, setSpread] = useState(0);
   useEffect(() => {
     const el = canvas.current!;
     let disposed = false;
@@ -22,7 +22,7 @@ export function MaxInside() {
       try {
         const { createScene } = await import("./scene");
         if (disposed) return;
-        scene.current = createScene(el, setSelected);
+        scene.current = createScene(el, setSelected, () => setSpread(100));
         setState("ready");
       } catch {
         fallback();
@@ -51,7 +51,7 @@ export function MaxInside() {
     scene.current?.spread(spread / 100);
   }, [spread, state]);
   useEffect(() => {
-    scene.current?.highlight(selected);
+    scene.current?.inspect(selected);
   }, [selected, state]);
   return (
     <section
@@ -69,13 +69,20 @@ export function MaxInside() {
             <span>
               {state === "fallback"
                 ? "Exterior preview"
-                : "Drag to rotate. Select a part."}
+                : selected
+                  ? parts[selected].name + " · Drag to rotate"
+                  : spread
+                    ? "Drag to rotate. Select a part."
+                    : "Drag to rotate. Click the tower to explode."}
             </span>
             <button
               disabled={state !== "ready"}
-              onClick={() => setSpread(spread > 0 ? 0 : 100)}
+              onClick={() => {
+                if (selected) setSelected(null);
+                else setSpread(spread > 0 ? 0 : 100);
+              }}
             >
-              {spread > 0 ? "Assemble" : "Explode"}
+              {selected ? "Back to tower" : spread > 0 ? "Assemble" : "Explode"}
             </button>
           </div>
           <div className={styles.stage}>
@@ -99,6 +106,8 @@ export function MaxInside() {
                 3D is unavailable in this browser. Select a specification to
                 explore the build.
               </span>
+            ) : selected ? (
+              <span>{parts[selected].value} · Scroll or pinch to zoom</span>
             ) : (
               <label>
                 Exploded view
@@ -124,15 +133,27 @@ export function MaxInside() {
                 <button
                   aria-expanded={open}
                   aria-controls={"inside-" + id}
-                  onClick={() => setSelected(open ? null : id)}
+                  onClick={() => {
+                    setSelected(open ? null : id);
+                    if (!open) setSpread(100);
+                  }}
                 >
                   <span>{part.name}</span>
                   <strong>{part.value}</strong>
                   <i aria-hidden="true">{open ? "−" : "+"}</i>
                 </button>
-                <p id={"inside-" + id} hidden={!open}>
-                  {part.detail}
-                </p>
+                <div id={"inside-" + id} hidden={!open}>
+                  {open && partImages[id] && (
+                    <img
+                      className={styles.partPhoto}
+                      src={"/assets/max-parts/" + partImages[id] + ".webp"}
+                      width={960}
+                      height={640}
+                      alt={part.name + " concept render"}
+                    />
+                  )}
+                  <p>{part.detail}</p>
+                </div>
               </div>
             );
           })}

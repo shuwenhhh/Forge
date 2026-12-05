@@ -36,6 +36,12 @@ export const parts = {
     detail:
       "The two Max-Q cards have onboard fans. Chassis fans provide airflow through the tower. Airflow and clearances are verified for the quoted build.",
   },
+  aio: {
+    name: "GPU liquid cooler",
+    value: "360 mm AIO",
+    detail:
+      "Accessory concept with a full-cover GPU block, twin coolant hoses and a three-fan radiator. Max-Q board compatibility and radiator clearance are pending verification. The tower configuration uses air-cooled GPUs.",
+  },
   power: {
     name: "Power supply",
     value: "Build-specific",
@@ -50,3 +56,11 @@ export const parts = {
   },
 } as const;
 export type PartId = keyof typeof parts;
+export const partImages: Partial<Record<PartId, string>> = {
+  graphics: "04-dual-maxq",
+  processor: "02-processor",
+  memory: "03-memory",
+  storage: "05-ssd",
+  board: "01-motherboard",
+  aio: "06-gpu-aio",
+};
