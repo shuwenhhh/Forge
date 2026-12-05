@@ -101,27 +101,27 @@ export function Calculator() {
             <div className="chartBox">
               <ResponsiveContainer width="100%" height={205}>
                 <BarChart data={data}>
-                  <CartesianGrid vertical={false} stroke="#363941" />
-                  <XAxis dataKey="year" tick={{ fill: "#aaa" }} />
+                  <CartesianGrid vertical={false} stroke="#deded9" />
+                  <XAxis dataKey="year" tick={{ fill: "#555552" }} />
                   <YAxis
                     tickFormatter={(v) => "$" + Math.round(v / 1000) + "k"}
-                    tick={{ fill: "#aaa" }}
+                    tick={{ fill: "#555552" }}
                   />
                   <Tooltip
                     formatter={(v) => currency(Number(v))}
                     contentStyle={{
-                      background: "#20232b",
-                      borderColor: "#555",
+                      background: "#fff",
+                      borderColor: "#ccc",
                     }}
                   />
                   <Bar
                     dataKey="Cloud"
-                    fill="#959ba9"
+                    fill="#888883"
                     isAnimationActive={false}
                   />
                   <Bar
                     dataKey="Private AI"
-                    fill="#7089ff"
+                    fill="#242424"
                     isAnimationActive={false}
                   />
                 </BarChart>

@@ -89,17 +89,17 @@ function Monitor() {
                 unit === "GPU load" ? v.gpu : Math.round(v.gpu * 0.35 + 41),
             }))}
           >
-            <CartesianGrid stroke="#35383e" vertical={false} />
-            <XAxis dataKey="minute" unit="m" tick={{ fill: "#aaa" }} />
-            <YAxis unit={key} tick={{ fill: "#aaa" }} />
+            <CartesianGrid stroke="#deded9" vertical={false} />
+            <XAxis dataKey="minute" unit="m" tick={{ fill: "#555552" }} />
+            <YAxis unit={key} tick={{ fill: "#555552" }} />
             <Tooltip
-              contentStyle={{ background: "#181b21", borderColor: "#555" }}
+              contentStyle={{ background: "#fff", borderColor: "#ccc" }}
             />
             <Line
               type="monotone"
               dataKey="value"
               name={unit}
-              stroke="#7996ff"
+              stroke="#242424"
               strokeWidth={2}
               dot={false}
               isAnimationActive={false}
