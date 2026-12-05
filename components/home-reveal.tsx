@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { parts, pickingOrder, type PartId } from "./max-inside/parts";
+import { ComponentPhoto } from "./max-inside/component-photo";
 import { partSpecs } from "./max-inside/part-specs";
 import type { inspectScene } from "./max-inside/inspect-scene";
 import s from "./home-reveal.module.css";
@@ -19,7 +20,18 @@ export function HomeReveal(){
   const [near,setNear]=useState(false);
   const stage=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null),tint=useRef<HTMLCanvasElement>(null), scene=useRef<Scene|null>(null);
   const pointer=useRef<{id:number;x:number;y:number;ox:number;oy:number;moved:boolean}|null>(null);
+  const info = useRef<HTMLElement>(null);
   const active=hover??part;
+  function selectFromTower(id: PartId) {
+    setPart(id);
+    if (matchMedia("(max-width: 700px)").matches) {
+      requestAnimationFrame(() => {
+        const panel = info.current;
+        if (panel && panel.getBoundingClientRect().top > innerHeight * .55)
+          panel.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+      });
+    }
+  }
   useEffect(()=>{
     const controller=new AbortController();
     const ob=new IntersectionObserver(([entry])=>{
@@ -71,7 +83,7 @@ export function HomeReveal(){
                 if(Math.hypot(e.clientX-d.ox,e.clientY-d.oy)>5)d.moved=true;
                 if(d.moved&&ready){setHover(null);setLive(true);scene.current?.orbit(e.clientX-d.x,e.clientY-d.y);}
                 d.x=e.clientX;d.y=e.clientY;}}
-              onPointerUp={e=>{const d=pointer.current;pointer.current=null;if(d&&!d.moved){const id=hit(e);if(id)setPart(id);}}}
+              onPointerUp={e=>{const d=pointer.current;pointer.current=null;if(d&&!d.moved){const id=hit(e);if(id)selectFromTower(id);}}}
               onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerLeave={()=>setHover(null)}
               onKeyDown={e=>{if(ready&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();setLive(true);setHover(null);scene.current?.orbit(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
             <button className={s.cover} tabIndex={open?-1:0} aria-label="Slide the side panel open" aria-hidden={open} disabled={open} onClick={()=>setOpen(true)}>
@@ -80,11 +92,11 @@ export function HomeReveal(){
           </div>
           {open&&<div className={s.under}><span>{ready?"Drag to rotate · Select a component":"Select a component"}</span><button onClick={close}><RotateCcw size={14}/> Close panel</button></div>}
         </div>
-        <aside className={s.info} aria-label="Component specifications">
+        <aside ref={info} className={s.info} aria-label="Component specifications">
           {open&&<label>Component<select value={part??""} onChange={e=>{setPart((e.target.value||null) as PartId|null);setHover(null);}}>
             <option value="">Select a component</option>{pickingOrder.map(id=><option key={id} value={id}>{parts[id].name}</option>)}</select></label>}
           <div aria-live="polite">
-            {part?<><h3>{parts[part].value}</h3><dl>{partSpecs[part].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>{parts[part].detail}</p></>:
+            {part?<><h3>{parts[part].value}</h3><ComponentPhoto key={part} id={part}/><dl>{partSpecs[part].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>{parts[part].detail}</p></>:
               <><h3>{open?"Two GPUs. 192 GB of GPU memory.":"Open the side panel."}</h3><p>{open?"Hover over a part to highlight it. Select it to see its specifications.":"Select the amber panel to see the two GPUs and the hardware around them."}</p></>}
           </div>
         </aside>
