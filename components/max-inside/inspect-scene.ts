@@ -2,7 +2,7 @@ import * as T from "three";
 import { productFov } from "./lens";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { assetRoot, pickingOrder, type PartId } from "./parts";
+import { assetRoot, pickingOrder, componentId, type PartId } from "./parts";
 
 // The inspector keeps every component in place while changing its material.
 export async function inspectScene(canvas: HTMLCanvasElement, signal: AbortSignal) {
@@ -16,7 +16,7 @@ export async function inspectScene(canvas: HTMLCanvasElement, signal: AbortSigna
   const meshes: {mesh:T.Mesh; original:T.Material|T.Material[]; id:PartId}[] = [];
   for (const id of pickingOrder) model.getObjectByName(id)?.traverse(obj=>{
     if (obj instanceof T.Mesh) {
-      meshes.push({mesh:obj,original:obj.material,id}); obj.userData.part=id;
+      const part=componentId(id); meshes.push({mesh:obj,original:obj.material,id:part}); obj.userData.part=part;
       for (const mat of [].concat(obj.material)) originals.add(mat);
     }
   });

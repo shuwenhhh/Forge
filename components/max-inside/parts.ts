@@ -1,12 +1,5 @@
 import { platforms } from "@/lib/hardware";
 
-const gpu = {
-  value: "RTX PRO 6000 Blackwell Max-Q",
-  detail:
-    "This actively cooled GPU runs model inference with 96 GB of GDDR7 ECC memory and a 300 W board power rating. The illustrated dual-card build has 192 GB across the two GPUs.",
-  image: "01-max-q",
-};
-
 export const parts = {
   chassis: {
     name: "Chassis",
@@ -51,8 +44,12 @@ export const parts = {
       "Two sleeved hoses carry coolant between the CPU block and the roof-mounted radiator. Its three fans move heat out of the case. The final cooler is confirmed with the build.",
     image: "06-cpu-loop",
   },
-  graphics1: { ...gpu, name: "Upper GPU" },
-  graphics2: { ...gpu, name: "Lower GPU" },
+  graphics: {
+    name: "Dual Max-Q GPUs",
+    value: "2 × RTX PRO 6000 Blackwell Max-Q",
+    detail: "The two cards run local inference with 96 GB of GDDR7 ECC memory each, for 192 GB across the pair. Each card has active cooling and a 300 W board power rating.",
+    image: "graphics-pair",
+  },
   power: {
     name: "Power supply",
     value: "Modular PSU",
@@ -71,7 +68,7 @@ export const parts = {
 export type PartId = keyof typeof parts;
 
 // The red channel of the Blender object-ID pass stores 20 times the one-based index.
-export const pickingOrder: PartId[] = [
+export const pickingOrder = [
   "chassis",
   "board",
   "processor",
@@ -82,5 +79,15 @@ export const pickingOrder: PartId[] = [
   "graphics2",
   "power",
   "intake",
-];
+] as const;
+export type MeshId = typeof pickingOrder[number];
+export function componentId(mesh: MeshId): PartId {
+  return mesh === "graphics1" || mesh === "graphics2" ? "graphics" : mesh;
+}
+export const regionParts = pickingOrder.map(componentId);
+export const componentOrder = [...new Set(regionParts)];
+export function partPoster(id: PartId | null) {
+  return id === "graphics" ? "/assets/part-closeups/graphics-pair.webp"
+    : assetRoot + (id ? parts[id].image : "tower") + ".webp";
+}
 export const assetRoot = "/assets/max-refined/";

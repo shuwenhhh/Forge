@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
-import { parts, pickingOrder, type PartId } from "./max-inside/parts";
+import { parts, regionParts, componentOrder, type PartId } from "./max-inside/parts";
 import { ComponentPhoto } from "./max-inside/component-photo";
 import { partSpecs } from "./max-inside/part-specs";
 import type { inspectScene } from "./max-inside/inspect-scene";
@@ -77,15 +77,15 @@ export function HomeReveal(){
     if(live){scene.current?.tint(active);return;}
     const ctx=tint.current?.getContext("2d");if(!ctx||!regions)return;
     const {w,h,pixels}=regions;ctx.clearRect(0,0,w,h);if(!active)return;
-    const id=pickingOrder.indexOf(active)+1,image=ctx.createImageData(w,h);
-    for(let i=0;i<pixels.length;i++)if(pixels[i]===id){const j=i*4;image.data[j]=255;image.data[j+1]=165;image.data[j+2]=42;image.data[j+3]=152;}
+    const image=ctx.createImageData(w,h);
+    for(let i=0;i<pixels.length;i++)if(regionParts[pixels[i]-1]===active){const j=i*4;image.data[j]=255;image.data[j+1]=165;image.data[j+2]=42;image.data[j+3]=152;}
     ctx.putImageData(image,0,0);
   },[active,regions,live]);
   function hit(e:React.PointerEvent<HTMLCanvasElement>){
     const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     if(x<0||x>=1||y<0||y>=1)return null;
     if(live)return scene.current?.hit(x,y)??null;
-    return regions?pickingOrder[regions.pixels[Math.floor(y*regions.h)*regions.w+Math.floor(x*regions.w)]-1]??null:null;
+    return regions?regionParts[regions.pixels[Math.floor(y*regions.h)*regions.w+Math.floor(x*regions.w)]-1]??null:null;
   }
   function uncover(){setMode(ready?"model":status==="failed"?"photo":"pending");}
   function close(){setMode("closed");setPart(null);setHover(null);pointer.current=null;scene.current?.reset();requestAnimationFrame(()=>coverButton.current?.focus({preventScroll:true}));}
@@ -114,7 +114,7 @@ export function HomeReveal(){
         </div>
         <aside ref={info} className={s.info} aria-label="Component specifications">
           {open&&<label>Component<select value={part??""} onChange={e=>{setPart((e.target.value||null) as PartId|null);setHover(null);}}>
-            <option value="">Select a component</option>{pickingOrder.map(id=><option key={id} value={id}>{parts[id].name}</option>)}</select></label>}
+            <option value="">Select a component</option>{componentOrder.map(id=><option key={id} value={id}>{parts[id].name}</option>)}</select></label>}
           <div aria-live="polite">
             {part?<><h3>{parts[part].value}</h3><ComponentPhoto key={part} id={part}/><dl>{partSpecs[part].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>{parts[part].detail}</p></>:
               <><h3>{open?"Two GPUs. 192 GB of GPU memory.":"Look inside Forge Max."}</h3><p>{open?"Hover over a part to highlight it. Select it to see its specifications.":"Click the side panel to reveal the build."}</p></>}

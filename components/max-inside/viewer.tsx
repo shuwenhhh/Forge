@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { assetRoot, parts, pickingOrder, type PartId } from "./parts";
+import { assetRoot, parts, componentOrder, regionParts, partPoster, type PartId } from "./parts";
 import type { createScene } from "./scene";
 import styles from "./viewer.module.css";
 
@@ -27,7 +27,7 @@ function photoPart(map: ImageData, x: number, y: number): PartId | null {
   const i =
     (Math.floor(y * map.height) * map.width + Math.floor(x * map.width)) * 4;
   return map.data[i + 3] > 127
-    ? (pickingOrder[Math.round(map.data[i] / 20) - 1] ?? null)
+    ? (regionParts[Math.round(map.data[i] / 20) - 1] ?? null)
     : null;
 }
 
@@ -214,7 +214,7 @@ export function MaxInside({ placement = "product" }: { placement?: "home" | "pro
           <img
             className={styles.poster}
             draggable={false}
-            src={assetRoot + (part ? part.image : "tower") + ".webp"}
+            src={partPoster(selected)}
             alt={
               part
                 ? part.name + " detail"
@@ -242,7 +242,7 @@ export function MaxInside({ placement = "product" }: { placement?: "home" | "pro
           onChange={(e) => inspect((e.target.value || null) as PartId | null)}
         >
           <option value="">All components</option>
-          {pickingOrder.map((id) => (
+          {componentOrder.map((id) => (
             <option key={id} value={id}>
               {parts[id].name}
             </option>

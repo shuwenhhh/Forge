@@ -3,11 +3,11 @@ import { productFov } from "./lens";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { assetRoot, pickingOrder, type PartId } from "./parts";
+import { assetRoot, pickingOrder, componentId, type MeshId, type PartId } from "./parts";
 
 type Point = [number, number, number];
 // Component centers in the exploded display, in the same units as the Blender export.
-const explodedCenters: Record<PartId, Point> = {
+const explodedCenters: Record<MeshId, Point> = {
   chassis: [-4.6, 2.35, -1.0],
   board: [0.2, 3.7, -1.8],
   processor: [2.75, 4.65, 1.2],
@@ -64,9 +64,9 @@ export async function createScene(
     const center = bounds.getCenter(new T.Vector3());
     const travel = new T.Vector3(...explodedCenters[id]).sub(center);
     group.traverse((o) => {
-      o.userData.part = id;
+      o.userData.part = componentId(id);
     });
-    return { id, group, center, bounds, travel };
+    return { id: componentId(id), group, bounds, travel };
   });
   let renderer: T.WebGLRenderer;
   try {
@@ -192,15 +192,16 @@ export async function createScene(
         p.group.position.copy(p.travel).multiplyScalar(id ? 0 : amount);
       }
       if (id) {
-        const part = groups.find((p) => p.id === id)!;
-        const size = part.bounds.getSize(new T.Vector3());
+        const bounds = new T.Box3();
+        for (const p of groups) if (p.id === id) bounds.union(p.bounds);
+        const size = bounds.getSize(new T.Vector3());
         partSpan = size.length() * 1.16;
         const direction = id.startsWith("graphics")
           ? new T.Vector3(1.8, 3.5, 5)
           : id === "memory" || id === "intake"
             ? new T.Vector3(5, 1.2, 2.5)
             : defaultDirection;
-        orient(part.center, direction);
+        orient(bounds.getCenter(new T.Vector3()), direction);
       } else
         orient(
           nextCenter.lerpVectors(assembledCenter, explodedCenter, amount),
