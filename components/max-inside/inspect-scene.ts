@@ -72,15 +72,7 @@ export async function inspectScene(canvas: HTMLCanvasElement, signal: AbortSigna
     orbit(dx:number,dy:number){angle.theta-=dx*.009;angle.phi=T.MathUtils.clamp(angle.phi-dy*.009,.1,Math.PI-.1);draw();},
     reset(){angle.copy(initial);draw();},
     hit(x:number,y:number):PartId|null{ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera);return ray.intersectObject(model,true)[0]?.object.userData.part??null;},
-    anchor(x:number,y:number){
-      ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera);
-      const h=ray.intersectObject(model,true)[0];if(!h)return null;
-      const point=h.point.clone(),id=h.object.userData.part;
-      return ()=>{const p=point.clone().project(camera);ray.setFromCamera(new T.Vector2(p.x,p.y),camera);
-        const front=ray.intersectObject(model,true)[0];
-        return front?.object.userData.part===id?{x:(p.x+1)/2,y:(1-p.y)/2}:null;};
-    },
-    tint(id:PartId|null,hover=false){for(const {mesh,original,id:key} of meshes)mesh.material=key===id&&hover?highlight:original;draw();},
+    tint(id:PartId|null){for(const {mesh,original,id:key} of meshes)mesh.material=key===id?highlight:original;draw();},
     dispose(){observer.disconnect();releaseModel();highlight.dispose();env.dispose();renderer.dispose();}
   };
 }
