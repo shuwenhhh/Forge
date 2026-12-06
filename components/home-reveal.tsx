@@ -108,7 +108,7 @@ export function HomeReveal(){
               onPointerUp={e=>{const d=pointer.current;pointer.current=null;if(d&&!d.moved){const id=hit(e);if(id)selectFromTower(id,e);}}}
               onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerLeave={()=>setHover(null)}
               onKeyDown={e=>{if(ready&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();rotate(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
-            {part&&marker&&(!hover||hover===part)&&<span aria-hidden="true" className={s.leader} style={{left:marker.x*100+"%",top:marker.y*100+"%"}}/>}
+            {part&&marker&&(!hover||hover===part)&&<span aria-hidden="true" className={s.marker} style={{left:marker.x*100+"%",top:marker.y*100+"%"}}/>}
           </div>
           <div className={s.under}>
             {ready&&<span><RotateCcw size={15}/> Drag to rotate</span>}
