@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowUp, RotateCcw } from "lucide-react";
 import { parts, regionParts, componentOrder, type PartId } from "./max-inside/parts";
 import { ComponentPhoto } from "./max-inside/component-photo";
 import { partSpecs } from "./max-inside/part-specs";
@@ -15,6 +15,7 @@ type Regions={w:number;h:number;pixels:Uint8Array};
 export function HomeReveal(){
   const [mode,setMode]=useState<"closed"|"pending"|"model"|"photo">("closed");
   const open=mode==="model"||mode==="photo";
+  const [inspectable,setInspectable]=useState(false);
   const [coverLoaded,setCoverLoaded]=useState(false);
   const coverImage=useRef<HTMLImageElement>(null),coverButton=useRef<HTMLButtonElement>(null);
   const [part,setPart]=useState<PartId|null>(null),[hover,setHover]=useState<PartId|null>(null);
@@ -28,7 +29,7 @@ export function HomeReveal(){
   // Place the first 3D frame behind the cover before the cover moves.
   // A fallback reveal stays on its photo until the visitor deliberately rotates.
   const live=ready && mode!=="photo";
-  const active=hover??part;
+  const active=inspectable?(hover??part):null;
   useEffect(()=>{if(coverImage.current?.naturalWidth)setCoverLoaded(true);},[]);
   useEffect(()=>{
     if(mode!=="pending")return;
@@ -37,9 +38,21 @@ export function HomeReveal(){
     return ()=>window.clearTimeout(timer);
   },[mode,status,ready]);
   useEffect(()=>{
-    if(open && (document.activeElement===document.body || document.activeElement===coverButton.current))
-      canvas.current?.focus({preventScroll:true});
+    if(!open)return;
+    const cover=coverButton.current;
+    if(!cover)return;
+    // Flush the opening styles so both the tilt and delayed lift are registered.
+    void getComputedStyle(cover).translate;
+    let current=true;
+    Promise.allSettled(cover.getAnimations().map(a=>a.finished)).then(()=>{
+      if(current)setInspectable(true);
+    });
+    return ()=>{current=false;};
   },[open]);
+  useEffect(()=>{
+    if(inspectable && (document.activeElement===document.body || document.activeElement===coverButton.current))
+      canvas.current?.focus({preventScroll:true});
+  },[inspectable]);
   function selectFromTower(id: PartId) {
     setPart(id);
     if (matchMedia("(max-width: 700px)").matches) {
@@ -88,16 +101,16 @@ export function HomeReveal(){
     return regions?regionParts[regions.pixels[Math.floor(y*regions.h)*regions.w+Math.floor(x*regions.w)]-1]??null:null;
   }
   function uncover(){setMode(ready?"model":status==="failed"?"photo":"pending");}
-  function close(){setMode("closed");setPart(null);setHover(null);pointer.current=null;scene.current?.reset();requestAnimationFrame(()=>coverButton.current?.focus({preventScroll:true}));}
-  function rotate(dx:number,dy:number){if(!open||!ready)return;if(mode==="photo")setMode("model");setHover(null);scene.current?.orbit(dx,dy);}
+  function close(){setInspectable(false);setMode("closed");setPart(null);setHover(null);pointer.current=null;scene.current?.reset();requestAnimationFrame(()=>coverButton.current?.focus({preventScroll:true}));}
+  function rotate(dx:number,dy:number){if(!inspectable||!ready)return;if(mode==="photo")setMode("model");setHover(null);scene.current?.orbit(dx,dy);}
   return <section id="inside-max" className={s.inside} aria-labelledby="inside-title">
       <header><p>FORGE BOX MAX DUAL</p><h2 id="inside-title">What’s Inside</h2></header>
       <div className={s.insideGrid}>
         <div>
-          <div ref={stage} className={s.stage} data-open={open} data-cover-loaded={coverLoaded} data-live={live} data-tint={active??""}>
+          <div ref={stage} className={s.stage} data-open={open} data-inspectable={inspectable} data-cover-loaded={coverLoaded} data-live={live} data-tint={active??""}>
             <img src={art+"body.webp"} width="1224" height="1008" loading="lazy" alt={open?"Open Forge tower with two RTX PRO 6000 Blackwell Max-Q GPUs":"Forge Box Max Dual with its side panel closed"}/>
             <canvas className={s.tint} ref={tint} width={regions?.w??680} height={regions?.h??560} aria-hidden="true"/>
-            <canvas className={s.model} ref={canvas} tabIndex={open?0:-1} aria-hidden={!open} aria-label="Inspect the workstation. Drag to rotate, or use arrow keys. Choose any component from the adjacent menu."
+            <canvas className={s.model} ref={canvas} tabIndex={inspectable?0:-1} aria-hidden={!inspectable} aria-label="Inspect the workstation. Drag to rotate, or use arrow keys. Choose any component from the adjacent menu."
               onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId);}}
               onPointerMove={e=>{const d=pointer.current;if(!d){if(e.pointerType==="mouse")setHover(hit(e));return;}if(d.id!==e.pointerId)return;
                 if(Math.hypot(e.clientX-d.ox,e.clientY-d.oy)>5)d.moved=true;
@@ -105,19 +118,19 @@ export function HomeReveal(){
                 d.x=e.clientX;d.y=e.clientY;}}
               onPointerUp={e=>{const d=pointer.current;pointer.current=null;if(d&&!d.moved){const id=hit(e);if(id)selectFromTower(id);}}}
               onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerLeave={()=>setHover(null)}
-              onKeyDown={e=>{if(open&&ready&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();rotate(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
-            <button ref={coverButton} className={s.cover} aria-expanded={open} aria-busy={mode==="pending"} tabIndex={open?-1:0} aria-label="Slide the side panel open" aria-hidden={open} disabled={open} onClick={uncover}>
-              <img ref={coverImage} onLoad={()=>setCoverLoaded(true)} src={art+"cover.webp"} width="1224" height="1008" loading="lazy" alt=""/><span className={s.wash}/><span className={s.tab} aria-hidden="true"><ArrowLeft size={23} strokeWidth={2}/></span>
+              onKeyDown={e=>{if(inspectable&&ready&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();rotate(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
+            <button ref={coverButton} className={s.cover} aria-expanded={open} aria-busy={mode==="pending"} tabIndex={open?-1:0} aria-label="Lift off the side panel" aria-hidden={open} disabled={open} onClick={uncover}>
+              <img ref={coverImage} onLoad={()=>setCoverLoaded(true)} src={art+"cover.webp"} width="1224" height="1008" loading="lazy" alt=""/><span className={s.tab} aria-hidden="true"><ArrowUp size={20} strokeWidth={2}/></span>
             </button>
           </div>
-          {open&&<div className={s.under}><span>{ready?"Drag to rotate · Select a component":"Select a component"}</span><button onClick={close}><RotateCcw size={14}/> Close panel</button></div>}
+          {inspectable&&<div className={s.under}><span>{ready?"Drag to rotate · Select a component":"Select a component"}</span><button onClick={close}><RotateCcw size={14}/> Close panel</button></div>}
         </div>
         <aside ref={info} className={s.info} aria-label="Component specifications">
-          {open&&<label>Component<select value={part??""} onChange={e=>{setPart((e.target.value||null) as PartId|null);setHover(null);}}>
+          {inspectable&&<label>Component<select value={part??""} onChange={e=>{setPart((e.target.value||null) as PartId|null);setHover(null);}}>
             <option value="">Select a component</option>{componentOrder.map(id=><option key={id} value={id}>{parts[id].name}</option>)}</select></label>}
           <div aria-live="polite">
             {part?<><h3>{parts[part].value}</h3><ComponentPhoto key={part} id={part}/><dl>{partSpecs[part].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>{parts[part].detail}</p></>:
-              <><h3>{open?"Two GPUs. 192 GB of GPU memory.":"Look inside Forge Max."}</h3><p>{open?"Hover over a part to highlight it. Select it to see its specifications.":"Click the side panel to reveal the build."}</p></>}
+              <><h3>{inspectable?"Two GPUs. 192 GB of GPU memory.":"Look inside Forge Max."}</h3><p>{inspectable?"Hover over a part to highlight it. Select it to see its specifications.":"Click the side panel to reveal the build."}</p></>}
           </div>
         </aside>
       </div>

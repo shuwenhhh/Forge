@@ -4,20 +4,23 @@
 .inside header p {font:550 .73rem var(--mono);letter-spacing:.1em;color:#68645e;}
 .inside h2 {margin:8px 0 30px;font-size:clamp(2.6rem,4.6vw,5rem);line-height:1.02;letter-spacing:-.06em;}
 .insideGrid {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);align-items:start;gap:clamp(25px,6vw,95px);}
-.stage:has(.model:focus-visible),.stage:has(.cover:focus-visible) {outline:2px solid #6a5430;outline-offset:2px;}
-.cover,.cover img,.wash {position:absolute;inset:0;width:100%;height:100%;}
+.stage:has(.model:focus-visible),.stage:has(.cover:focus-visible) {outline:2px solid #434540;outline-offset:2px;}
+.cover,.cover img {position:absolute;inset:0;width:100%;height:100%;}
 .stage[data-open=false][data-cover-loaded=false]>:is(img,canvas) {visibility:hidden;}
-.cover {z-index:2;transition:transform .8s cubic-bezier(.42,0,.18,1);cursor:pointer;background:transparent;border:0;padding:0;}
-.wash {background:#eaa73c;opacity:.05;mask:url('/assets/max-reveal/cover.webp') center/contain no-repeat;transition:opacity .2s;}
-.cover:is(:hover,:focus-visible) .wash {opacity:.24;}
-.tab {position:absolute;left:27%;top:47%;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffdfa2;color:#392809;box-shadow:0 1px 8px #37290e28;}
+.cover {z-index:2;cursor:pointer;background:transparent;border:0;padding:0;transform-origin:48% 89%;transform:perspective(95cqw) rotateX(0deg);translate:0 0;
+  transition:translate .56s cubic-bezier(.22,.7,.25,1),transform .32s .56s ease-out;}
+.stage {container-type:inline-size;}
+.tab {position:absolute;left:26%;top:22%;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff55;background:#202223e8;color:#fff;transition:opacity .14s;}
 .tab svg {transition:transform .2s ease;}
-.cover:is(:hover,:focus-visible) .tab svg {transform:translateX(-3px);}
+.cover:is(:hover,:focus-visible) .tab svg {transform:translateY(-2px);}
 .cover[aria-busy=true] {cursor:progress;}
-.stage[data-open=true] .cover {transform:translateX(-112%);pointer-events:none;}
+/* The lower lip holds the panel while its top tips out. Only then does it lift clear. */
+.stage[data-open=true] .cover {pointer-events:none;transform:perspective(95cqw) rotateX(-15deg);translate:0 -115%;
+  transition:transform .32s cubic-bezier(.23,.76,.37,1),translate .56s .33s cubic-bezier(.42,0,.26,1);}
+.stage[data-open=true] .tab {opacity:0;}
 .model {opacity:0;pointer-events:none;}
-.stage[data-open=true] .model {pointer-events:auto;touch-action:pan-y;cursor:grab;}
-.stage[data-open=true]:not([data-tint=""]) .model {cursor:pointer;}
+.stage[data-inspectable=true] .model {pointer-events:auto;touch-action:pan-y;cursor:grab;}
+.stage[data-inspectable=true]:not([data-tint=""]) .model {cursor:pointer;}
 .stage[data-live=true] .model {opacity:1;}
 .stage[data-live=true]>img,.stage[data-live=true] .tint {visibility:hidden;}
 .tint {pointer-events:none;}
@@ -35,4 +38,4 @@
   .insideGrid {grid-template-columns:minmax(0,1fr);gap:8px;}
   .info {padding:12px 0;}.inside h2{margin-bottom:18px;}
 }
-@media(prefers-reduced-motion:reduce){.cover,.wash,.tab svg{transition:none;}}
+@media(prefers-reduced-motion:reduce){.stage .cover,.stage[data-open=true] .cover,.tab,.tab svg{transition:none;}}
