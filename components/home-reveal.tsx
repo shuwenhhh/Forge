@@ -13,25 +13,32 @@ type Scene=Awaited<ReturnType<typeof inspectScene>>;
 type Regions={w:number;h:number;pixels:Uint8Array};
 
 export function HomeReveal(){
-  const [open,setOpen]=useState(false),[revealed,setRevealed]=useState(false);
+  const [mode,setMode]=useState<"closed"|"pending"|"model"|"photo">("closed");
+  const open=mode==="model"||mode==="photo";
   const [coverLoaded,setCoverLoaded]=useState(false);
   const coverImage=useRef<HTMLImageElement>(null),coverButton=useRef<HTMLButtonElement>(null);
   const [part,setPart]=useState<PartId|null>(null),[hover,setHover]=useState<PartId|null>(null);
   const [regions,setRegions]=useState<Regions|null>(null);
-  const [ready,setReady]=useState(false);
+  const [status,setStatus]=useState<"loading"|"ready"|"failed">("loading");
+  const ready=status==="ready";
   const [near,setNear]=useState(false);
   const stage=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null),tint=useRef<HTMLCanvasElement>(null), scene=useRef<Scene|null>(null);
   const pointer=useRef<{id:number;x:number;y:number;ox:number;oy:number;moved:boolean}|null>(null);
   const info = useRef<HTMLElement>(null);
-  const live=open && revealed && ready;
+  // Place the first 3D frame behind the cover before the cover moves.
+  // A fallback reveal stays on its photo until the visitor deliberately rotates.
+  const live=ready && mode!=="photo";
   const active=hover??part;
   useEffect(()=>{if(coverImage.current?.naturalWidth)setCoverLoaded(true);},[]);
   useEffect(()=>{
-    if(!open)return;
-    // Also finish if the browser suppresses transitionend.
-    const timer=window.setTimeout(()=>setRevealed(true),
-      matchMedia("(prefers-reduced-motion: reduce)").matches?0:850);
+    if(mode!=="pending")return;
+    if(status!=="loading"){setMode(ready?"model":"photo");return;}
+    const timer=window.setTimeout(()=>setMode(current=>current==="pending"?"photo":current),3500);
     return ()=>window.clearTimeout(timer);
+  },[mode,status,ready]);
+  useEffect(()=>{
+    if(open && (document.activeElement===document.body || document.activeElement===coverButton.current))
+      canvas.current?.focus({preventScroll:true});
   },[open]);
   function selectFromTower(id: PartId) {
     setPart(id);
@@ -57,13 +64,13 @@ export function HomeReveal(){
   },[]);
   useEffect(()=>{
     if(!near)return;const controller=new AbortController(), el=canvas.current!;
-    function lost(){setReady(false);}
+    function lost(){setStatus("failed");}
     el.addEventListener("webglcontextlost",lost);
     void import("./max-inside/inspect-scene").then(async({inspectScene})=>{
       if(controller.signal.aborted)return;const model=await inspectScene(el,controller.signal);
       if(controller.signal.aborted){model.dispose();return;}
-      scene.current=model;setReady(true);
-    }).catch(()=>{});
+      scene.current=model;setStatus("ready");
+    }).catch(()=>{if(!controller.signal.aborted)setStatus("failed");});
     return ()=>{controller.abort();el.removeEventListener("webglcontextlost",lost);scene.current?.dispose();scene.current=null;};
   },[near]);
   useEffect(()=>{
@@ -80,8 +87,9 @@ export function HomeReveal(){
     if(live)return scene.current?.hit(x,y)??null;
     return regions?pickingOrder[regions.pixels[Math.floor(y*regions.h)*regions.w+Math.floor(x*regions.w)]-1]??null:null;
   }
-  function uncover(){setRevealed(false);setOpen(true);requestAnimationFrame(()=>canvas.current?.focus({preventScroll:true}));}
-  function close(){setOpen(false);setRevealed(false);setPart(null);setHover(null);pointer.current=null;scene.current?.reset();requestAnimationFrame(()=>coverButton.current?.focus({preventScroll:true}));}
+  function uncover(){setMode(ready?"model":status==="failed"?"photo":"pending");}
+  function close(){setMode("closed");setPart(null);setHover(null);pointer.current=null;scene.current?.reset();requestAnimationFrame(()=>coverButton.current?.focus({preventScroll:true}));}
+  function rotate(dx:number,dy:number){if(!open||!ready)return;if(mode==="photo")setMode("model");setHover(null);scene.current?.orbit(dx,dy);}
   return <section id="inside-max" className={s.inside} aria-labelledby="inside-title">
       <header><p>FORGE BOX MAX DUAL</p><h2 id="inside-title">What’s Inside</h2></header>
       <div className={s.insideGrid}>
@@ -93,16 +101,16 @@ export function HomeReveal(){
               onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId);}}
               onPointerMove={e=>{const d=pointer.current;if(!d){if(e.pointerType==="mouse")setHover(hit(e));return;}if(d.id!==e.pointerId)return;
                 if(Math.hypot(e.clientX-d.ox,e.clientY-d.oy)>5)d.moved=true;
-                if(d.moved&&live){setHover(null);scene.current?.orbit(e.clientX-d.x,e.clientY-d.y);}
+                if(d.moved)rotate(e.clientX-d.x,e.clientY-d.y);
                 d.x=e.clientX;d.y=e.clientY;}}
               onPointerUp={e=>{const d=pointer.current;pointer.current=null;if(d&&!d.moved){const id=hit(e);if(id)selectFromTower(id);}}}
               onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerLeave={()=>setHover(null)}
-              onKeyDown={e=>{if(live&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();setHover(null);scene.current?.orbit(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
-            <button ref={coverButton} className={s.cover} aria-expanded={open} onTransitionEnd={e=>{if(open&&e.target===e.currentTarget&&e.propertyName==="transform")setRevealed(true);}} tabIndex={open?-1:0} aria-label="Slide the side panel open" aria-hidden={open} disabled={open} onClick={uncover}>
-              <img ref={coverImage} onLoad={()=>setCoverLoaded(true)} src={art+"cover.webp"} width="1224" height="1008" loading="lazy" alt=""/><span className={s.wash}/><span className={s.tab}><ArrowLeft size={16}/> Open panel</span>
+              onKeyDown={e=>{if(open&&ready&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();rotate(e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:0,e.key==="ArrowUp"?-15:e.key==="ArrowDown"?15:0);}}}/>
+            <button ref={coverButton} className={s.cover} aria-expanded={open} aria-busy={mode==="pending"} tabIndex={open?-1:0} aria-label="Slide the side panel open" aria-hidden={open} disabled={open} onClick={uncover}>
+              <img ref={coverImage} onLoad={()=>setCoverLoaded(true)} src={art+"cover.webp"} width="1224" height="1008" loading="lazy" alt=""/><span className={s.wash}/><span className={s.tab} aria-hidden="true"><ArrowLeft size={23} strokeWidth={2}/></span>
             </button>
           </div>
-          {open&&<div className={s.under}><span>{live?"Drag to rotate · Select a component":"Select a component"}</span><button onClick={close}><RotateCcw size={14}/> Close panel</button></div>}
+          {open&&<div className={s.under}><span>{ready?"Drag to rotate · Select a component":"Select a component"}</span><button onClick={close}><RotateCcw size={14}/> Close panel</button></div>}
         </div>
         <aside ref={info} className={s.info} aria-label="Component specifications">
           {open&&<label>Component<select value={part??""} onChange={e=>{setPart((e.target.value||null) as PartId|null);setHover(null);}}>
